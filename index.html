@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#123b68">
+
+    <title>Inventur</title>
+
+    <link rel="stylesheet" href="style.css">
+
+        <script src="db.js" defer></script>
+        <script src="app.js" defer></script></head>
+
+<body>
+
+    <div class="app">
+
+        <header class="app-header">
+
+            <h1>Inventur</h1>
+
+            <button
+                id="settingsButton"
+                class="icon-button"
+                type="button"
+                aria-label="Einstellungen"
+                title="Einstellungen">
+                ⚙
+            </button>
+
+        </header>
+
+        <main>
+
+            <section class="card">
+
+                <h2>Inventurverwaltung</h2>
+
+                <p>
+                    Willkommen bei deiner Inventur-App.
+                </p>
+
+                <button
+                    id="newInventoryButton"
+                    class="primary-button"
+                    type="button">
+
+                    + Neue Inventur
+
+                </button>
+
+            </section>
+
+            <section class="card">
+
+                <h2>Aktive Inventuren</h2>
+
+                <div id="activeInventories"
+                     class="empty-state">
+
+                    Noch keine Inventuren vorhanden.
+
+                </div>
+
+            </section>
+
+            <section class="card">
+
+                <h2>Abgeschlossene Inventuren</h2>
+
+                <div class="empty-state">
+
+                    Keine abgeschlossenen Inventuren.
+
+                </div>
+
+            </section>
+
+            <section class="card">
+
+                <h2>Archivierte Inventuren</h2>
+
+                <div class="empty-state">
+
+                    Keine archivierten Inventuren.
+
+                </div>
+
+            </section>
+
+        </main>
+
+        <footer class="app-footer">
+
+            Inventur-PWA
+
+        </footer>
+
+    </div>
+
+</body>
+</html>
