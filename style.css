@@ -1243,3 +1243,360 @@ main.capture-screen { padding: 6px; padding-bottom: calc(90px + env(safe-area-in
     box-shadow: 0 0 0 3px rgba(255,23,68,.25), 0 0 22px rgba(255,23,68,.65) !important;
 }
 .booking-form .primary-button { transition: background .2s ease, box-shadow .2s ease, border-color .2s ease; }
+/* =========================================
+   KOMPAKTE UNTERE IOS-NAVIGATION
+========================================= */
+
+.capture-screen .bottom-navigation {
+    min-height: 48px;
+    padding: 4px;
+
+    bottom: calc(
+        6px + env(safe-area-inset-bottom, 0px)
+    );
+
+    border-radius: 18px;
+}
+
+.capture-screen .bottom-tab {
+    min-height: 40px;
+    padding: 3px 5px;
+
+    gap: 2px;
+    border-radius: 14px;
+
+    font-size: 10px;
+}
+
+.capture-screen .bottom-tab .tab-icon {
+    font-size: 19px;
+}
+
+/* Platz unterhalb der Erfassungsmaske */
+
+main.capture-screen {
+    padding-bottom: calc(
+        68px + env(safe-area-inset-bottom, 0px)
+    );
+}
+/* =========================================
+   ZUSAMMENGEFÜHRTE IOS-NAVIGATION
+========================================= */
+
+.app-header[hidden] {
+    display: none !important;
+}
+
+.capture-navigation-card {
+    margin-bottom: 5px;
+    padding: 5px 8px;
+}
+
+.capture-navigation {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 42px;
+}
+
+.capture-navigation h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 17px;
+}
+
+.capture-navigation .icon-button {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+
+    padding: 0;
+    color: var(--text);
+    font-size: 22px;
+}
+
+.capture-navigation select {
+    max-width: 30%;
+    min-width: 0;
+}
+
+@media (max-width: 375px) {
+
+    .capture-navigation {
+        gap: 4px;
+    }
+
+    .capture-navigation h2 {
+        font-size: 15px;
+    }
+
+    .capture-navigation .icon-button {
+        width: 34px;
+        min-width: 34px;
+    }
+}
+/* =========================================
+   INVENTUR PWA
+   FESTES IOS BILDSCHIRMLAYOUT V1
+========================================= */
+
+/* Gesamtes Scrollen während der Erfassung sperren */
+
+html:has(body.capture-active),
+body.capture-active {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+/* App auf Bildschirmhöhe begrenzen */
+
+body.capture-active .app {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* =========================================
+   ERFASSUNGSMASKE
+========================================= */
+
+main.capture-screen {
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr);
+
+    grid-template-rows:
+        auto
+        auto
+        auto
+        auto
+        minmax(0, 1fr);
+
+    gap: 5px;
+
+    height: 100dvh;
+    min-height: 0;
+
+    padding:
+        5px
+        6px
+        calc(62px + env(safe-area-inset-bottom, 0px));
+
+    overflow: hidden;
+}
+
+/* =========================================
+   OBERE NAVIGATION
+========================================= */
+
+.capture-screen .capture-navigation-card {
+    min-height: 0;
+    margin: 0;
+    padding: 5px 8px;
+}
+
+/* =========================================
+   BEHÄLTER-SCHNELLAUSWAHL
+========================================= */
+
+.capture-screen .capture-quick-panel {
+    min-height: 0;
+    margin: 0;
+    padding: 7px;
+}
+
+.capture-screen .quick-grid {
+    gap: 5px;
+    margin-top: 6px;
+}
+
+.capture-screen .quick-button {
+    height: 50px;
+    min-height: 50px;
+}
+
+/* =========================================
+   MENGEN-SCHNELLAUSWAHL
+========================================= */
+
+.capture-screen .capture-quantity-panel {
+    margin: 0;
+    padding: 5px;
+}
+
+.capture-screen .quantity-grid {
+    gap: 4px;
+}
+
+.capture-screen .quantity-button {
+    min-height: 38px;
+}
+
+/* =========================================
+   MANUELLE ERFASSUNG
+========================================= */
+
+.capture-screen .capture-manual-panel {
+    margin: 0;
+    padding: 7px;
+}
+
+.capture-screen .capture-manual-panel h2 {
+    margin-bottom: 5px;
+}
+
+.capture-screen .booking-form {
+    gap: 5px;
+}
+
+/* =========================================
+   BUCHUNGSHISTORIE
+========================================= */
+
+.capture-screen .capture-history-panel {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 0;
+    overflow: hidden;
+
+    margin: 0;
+    padding: 7px;
+}
+
+.capture-screen .capture-history-panel h2 {
+    flex-shrink: 0;
+    margin-bottom: 5px;
+}
+
+.capture-screen .booking-history {
+    flex: 1;
+
+    min-height: 0;
+    max-height: 155px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    overscroll-behavior: contain;
+}
+
+/* Fixierte Tabellenüberschriften */
+
+.capture-screen .history-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+/* =========================================
+   UNTERE NAVIGATION
+========================================= */
+
+.capture-screen .bottom-navigation {
+    position: fixed;
+
+    bottom: calc(
+        5px + env(safe-area-inset-bottom, 0px)
+    );
+
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: min(calc(100% - 20px), 420px);
+
+    min-height: 46px;
+    padding: 3px;
+
+    margin: 0;
+
+    z-index: 1000;
+}
+
+.capture-screen .bottom-tab {
+    min-height: 40px;
+    padding: 3px;
+}
+
+.capture-screen .bottom-tab .tab-icon {
+    font-size: 19px;
+}
+
+/* =========================================
+   AUSGEBLENDETE ELEMENTE
+========================================= */
+
+.capture-screen [hidden] {
+    display: none !important;
+}
+
+/* =========================================
+   HISTORIE IM VOLLBILD
+========================================= */
+
+.capture-screen .capture-history-panel.history-fullscreen {
+    grid-row: 2 / -1;
+
+    min-height: 0;
+}
+
+.capture-screen
+.capture-history-panel.history-fullscreen
+.booking-history {
+    max-height: none;
+}
+
+/* =========================================
+   KLEINE IPHONES
+========================================= */
+
+@media (max-height: 700px) {
+
+    main.capture-screen {
+        gap: 3px;
+        padding-top: 3px;
+    }
+
+    .capture-screen .capture-quick-panel,
+    .capture-screen .capture-manual-panel {
+        padding: 5px;
+    }
+
+    .capture-screen .capture-history-panel:not(
+        .history-fullscreen
+    ) {
+        display: none;
+    }
+
+    .capture-screen .quick-grid {
+        gap: 4px;
+    }
+}
+
+/* =========================================
+   TASTATUR UND SEHR KLEINE DISPLAYS
+========================================= */
+
+@media (max-height: 450px) {
+
+    .capture-screen .capture-quick-panel,
+    .capture-screen .capture-quantity-panel {
+        display: none;
+    }
+
+    main.capture-screen {
+        grid-template-rows:
+            auto
+            auto
+            minmax(0, 1fr);
+    }
+
+    .capture-screen .capture-history-panel:not(
+        .history-fullscreen
+    ) {
+        display: flex;
+    }
+}

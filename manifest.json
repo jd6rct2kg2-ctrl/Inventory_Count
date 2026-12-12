@@ -1,0 +1,13 @@
+{
+    "name": "Inventur",
+    "short_name": "Inventur",
+    "description": "Offlinefähige Inventur-App für Ladungsträger",
+    "id": "./",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#0b1018",
+    "theme_color": "#142d4d",
+    "orientation": "any",
+    "lang": "de"
+}

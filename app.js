@@ -199,6 +199,11 @@ async function bereichsverwaltungOeffnen(inventurID) {
         const bereiche = (await bereicheLaden(inventurID)).sort(bereicheSortieren);
         mainElement.replaceChildren();
         mainElement.classList.remove("capture-screen");
+        document.body.classList.remove("capture-active");
+        const appHeader = document.querySelector(".app-header");
+
+        appHeader.appendChild(settingsButton);
+        appHeader.hidden = false;
 
         // In der Bereichsverwaltung bleibt die ursprüngliche Zurück-Schaltfläche erhalten.
         const zurueck = document.createElement("button");
@@ -403,7 +408,9 @@ async function erfassungOeffnen(inventurID) {
         const bereiche = (await bereicheLaden(inventurID)).sort(bereicheSortieren);
         if (!inventur || !bereiche.length) return alert("Bitte zuerst einen Bereich anlegen.");
         mainElement.replaceChildren();
+        document.querySelector(".app-header").hidden = true;
         mainElement.classList.add("capture-screen");
+        document.body.classList.add("capture-active");
 
         const zurueck = document.createElement("button");
         zurueck.type = "button";
@@ -418,7 +425,7 @@ async function erfassungOeffnen(inventurID) {
         const kopf = document.createElement("div");
         kopf.className = "capture-navigation";
         const titel = document.createElement("h2");
-        titel.textContent = "Erfassung";
+        titel.textContent = "Inventur";
         const auswahl = document.createElement("select");
         auswahl.setAttribute("aria-label", "Bereich auswählen");
         for (const bereich of bereiche) {
@@ -440,7 +447,13 @@ async function erfassungOeffnen(inventurID) {
         rueckgaengigButton.textContent = "↶";
         rueckgaengigButton.title = "Letzte Buchung rückgängig";
         rueckgaengigButton.setAttribute("aria-label", "Letzte Buchung rückgängig machen");
-        kopf.append(zurueck, titel, rueckgaengigButton, auswahl);
+        kopf.append(
+            zurueck,
+            titel,
+            rueckgaengigButton,
+            auswahl,
+            settingsButton
+        );
         karte.appendChild(kopf);
         mainElement.appendChild(karte);
 
