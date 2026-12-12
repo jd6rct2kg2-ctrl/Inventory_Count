@@ -922,10 +922,6 @@ async function erfassungOeffnen(inventurID) {
 
             historieKarte.classList.add("history-fullscreen");
 
-            historieKarte.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
         });
 
         // Zur Erfassung zurückkehren
