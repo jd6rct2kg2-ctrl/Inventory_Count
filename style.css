@@ -2471,3 +2471,246 @@ main.capture-screen {
     }
     .capture-screen .quantity-button { min-height: 27px; }
 }
+
+
+/* ========================================================
+   KOMPAKTE MANUELLE ERFASSUNG UND BUCHUNGSHISTORIE
+   Die vorhandene Landscape-Aufteilung bleibt unverändert.
+======================================================== */
+.capture-screen .capture-manual-panel {
+    padding: 5px 7px;
+}
+.capture-screen .manual-entry-header {
+    margin-bottom: 4px;
+}
+.capture-screen .booking-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, .65fr) 40px minmax(82px, auto);
+    gap: 5px;
+    align-items: stretch;
+}
+.capture-screen .booking-form input {
+    min-width: 0;
+    min-height: 38px;
+    padding: 6px 8px;
+}
+.capture-screen .booking-form .secondary-button {
+    width: 40px;
+    min-height: 38px;
+    padding: 4px;
+}
+.capture-screen .booking-form .undo-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: auto;
+    min-width: 0;
+    min-height: 38px;
+    height: auto;
+    padding: 4px 7px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(105,135,175,.13);
+    color: var(--text);
+    box-shadow: none;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.capture-screen .booking-form .undo-button .undo-icon {
+    font-size: 17px;
+    line-height: 1;
+}
+.capture-screen .booking-form .undo-button.undo-success {
+    background: var(--success);
+    color: #fff;
+}
+.capture-screen .booking-form .undo-button.undo-error {
+    background: var(--danger);
+    color: #fff;
+}
+.capture-screen .booking-form .undo-button:disabled { opacity: .45; }
+.capture-screen .booking-form .primary-button {
+    grid-column: 1 / -1;
+    min-height: 38px;
+    padding: 6px;
+}
+/* Historie: geringere Zeilenhöhe und weniger Innenabstand */
+.capture-screen .capture-history-panel {
+    padding: 5px 7px;
+}
+.capture-screen .capture-history-panel h2 { margin-bottom: 3px; }
+.capture-screen .history-table th,
+.capture-screen .history-table td {
+    height: 27px;
+    padding: 3px 4px;
+    line-height: 1.2;
+}
+/* Minus-Buchungen werden als komplette Zeile markiert. */
+.capture-screen .history-table tr.negative-booking-row td {
+    background: rgba(229,72,77,.085);
+}
+.capture-screen .history-table tr.negative-booking-row td:first-child {
+    box-shadow: inset 3px 0 0 var(--danger);
+}
+.capture-screen .history-table tr.negative-booking-row .negative-value {
+    color: var(--danger);
+    font-weight: 800;
+}
+/* Rücknahmen behalten ihre bestehende durchgestrichene Darstellung. */
+@media (max-width: 375px) {
+    .capture-screen .booking-form {
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, .65fr) 36px minmax(66px, auto);
+        gap: 3px;
+    }
+    .capture-screen .booking-form .secondary-button { width: 36px; }
+    .capture-screen .booking-form .undo-button { padding: 3px 5px; font-size: 10px; }
+    .capture-screen .booking-form .undo-button .undo-icon { font-size: 15px; }
+}
+@media (orientation: landscape) and (min-width: 650px) and (max-height: 550px) {
+    .capture-screen .booking-form {
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, .6fr) 34px minmax(70px, auto);
+        gap: 3px;
+    }
+    .capture-screen .booking-form .secondary-button { width: 34px; }
+    .capture-screen .booking-form .undo-button { padding: 3px 5px; font-size: 10px; }
+    .capture-screen .booking-form .undo-button .undo-icon { font-size: 15px; }
+}
+
+
+/* ========================================================
+   SCHNELLAUSWAHL 15 / LANDSCAPE OHNE UNTERE NAVIGATION
+   Layout only; original inventory data remains untouched.
+======================================================== */
+/* Portrait: 15 on tall screens, 12 / 9 / 6 as height decreases. */
+@media (orientation: portrait) {
+    .capture-screen .capture-quick-panel .quick-button:nth-child(n) {
+        display: block;
+    }
+    .capture-screen .capture-quick-panel .quick-button {
+        height: clamp(38px, 5.2dvh, 50px);
+        min-height: 38px;
+    }
+    .capture-screen .bottom-navigation {
+        width: min(calc(100% - 28px), 390px);
+        min-height: 42px;
+        padding: 2px;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+    .capture-screen .bottom-tab {
+        min-height: 36px;
+        padding: 2px 3px;
+        font-size: 10px;
+    }
+    .capture-screen .bottom-tab .tab-icon { font-size: 17px; }
+}
+@media (orientation: portrait) and (max-height: 799.98px) {
+    .capture-screen .capture-quick-panel .quick-button:nth-child(n+13) { display: none; }
+}
+@media (orientation: portrait) and (max-height: 699.98px) {
+    .capture-screen .capture-quick-panel .quick-button:nth-child(n+10) { display: none; }
+}
+@media (orientation: portrait) and (max-height: 619.98px) {
+    .capture-screen .capture-quick-panel .quick-button:nth-child(n+7) { display: none; }
+}
+/* Landscape: use entire height without a bottom tab bar. */
+@media (orientation: landscape) and (min-width: 650px) and (max-height: 550px) {
+    main.capture-screen {
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+        grid-template-rows: max-content max-content max-content minmax(0, 1fr);
+        padding-bottom: max(4px, env(safe-area-inset-bottom, 0px));
+        row-gap: 5px;
+        overflow: hidden;
+    }
+    .capture-screen .bottom-navigation { display: none !important; }
+    .capture-screen .capture-quick-panel {
+        grid-column: 1;
+        grid-row: 2;
+        align-self: start;
+    }
+    .capture-screen .capture-manual-panel {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: start;
+    }
+    .capture-screen .capture-quantity-panel {
+        grid-column: 1;
+        grid-row: 3;
+        align-self: start;
+        display: grid;
+    }
+    .capture-screen .capture-history-panel:not(.history-fullscreen):not([hidden]) {
+        grid-column: 2;
+        grid-row: 3 / 5;
+        display: flex !important;
+        flex-direction: column;
+        align-self: stretch;
+        min-height: 0;
+        max-height: none;
+        overflow: hidden;
+    }
+    .capture-screen .capture-history-panel .booking-history {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+    }
+    .capture-screen .capture-quick-panel .quick-button:nth-child(n) {
+        display: block;
+        height: 32px;
+        min-height: 32px;
+    }
+    .capture-screen .capture-quick-panel .quick-button:nth-child(n+13) {
+        display: none;
+    }
+    .capture-screen .quantity-button { min-height: 29px; }
+    .capture-screen .capture-evaluation-panel:not([hidden]),
+    .capture-screen .capture-history-panel.history-fullscreen:not([hidden]) {
+        grid-column: 1 / -1;
+        grid-row: 2 / -1;
+    }
+}
+@media (orientation: landscape) and (min-width: 650px) and (max-height: 369.98px) {
+    .capture-screen .capture-quick-panel .quick-button:nth-child(n+10) { display: none; }
+    .capture-screen .capture-quick-panel .quick-button { height: 29px; min-height: 29px; }
+    .capture-screen .quantity-button { min-height: 25px; }
+}
+@media (orientation: landscape) and (min-width: 650px) and (max-height: 319.98px) {
+    .capture-screen .capture-quick-panel .quick-button:nth-child(n+7) { display: none; }
+}
+
+/* ========================================================
+   FEINSCHLIFF: LANDSCAPE-HISTORIE UND PORTRAIT-NAVIGATION
+======================================================== */
+@media (orientation: landscape) and (min-width: 650px) and (max-height: 550px) {
+    /* Grid-Reihe 3 beginnt erst unter der hohen Schnellwahl links.
+       Die Historie wird rechts unter die manuelle Eingabe gezogen. */
+    .capture-screen .capture-history-panel:not(.history-fullscreen):not([hidden]) {
+        margin-top: -78px;
+        align-self: stretch;
+        min-height: 0;
+        overflow: hidden;
+    }
+    .capture-screen .capture-history-panel:not(.history-fullscreen) .booking-history {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+    }
+}
+@media (orientation: portrait) {
+    .capture-screen .bottom-navigation {
+        width: min(calc(100% - 40px), 350px);
+        min-height: 40px;
+        padding: 2px;
+        border-radius: 17px;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+    .capture-screen .bottom-tab {
+        min-height: 34px;
+        padding: 2px;
+        gap: 1px;
+        font-size: 10px;
+    }
+    .capture-screen .bottom-tab .tab-icon { font-size: 16px; }
+}

@@ -755,7 +755,7 @@ async function schnellauswahlSpeichern(
     // Immer genau 12 Positionen speichern
 
     const gespeichertePositionen =
-        Array.from({ length: 12 }, (_, index) => {
+        Array.from({ length: 15 }, (_, index) => {
             return positionen[index] ?? null;
         });
 

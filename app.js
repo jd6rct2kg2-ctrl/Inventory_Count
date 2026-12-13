@@ -1092,7 +1092,8 @@ async function erfassungOeffnen(inventurID) {
                 await historieAktualisieren(
                     inventurID,
                     bereichID,
-                    historieInhalt
+                    historieInhalt,
+                    true
                 );
 
                 // Nach erfolgreicher negativer Buchung
@@ -1135,12 +1136,12 @@ async function erfassungOeffnen(inventurID) {
         
         async function schnellwahlAnzeigen(bereichID) {
             const gespeichert = await schnellauswahlLaden(bereichID);
-            const positionen = gespeichert?.positionen ?? Array(12).fill(null);
+            const positionen = gespeichert?.positionen ?? Array(15).fill(null);
             const modus = gespeichert?.modus ?? "Letzte";
             modusSchalter.checked = modus === "Top";
             modusText.textContent = modus;
             schnellwahlRaster.replaceChildren();
-            for (let index = 0; index < 12; index++) {
+            for (let index = 0; index < 15; index++) {
                 const behaelter = positionen[index];
                 const button = document.createElement("button");
                 button.type = "button";
@@ -1169,7 +1170,7 @@ async function erfassungOeffnen(inventurID) {
             try {
                 const gespeichert = await schnellauswahlLaden(bereichID);
                 await schnellauswahlSpeichern(inventurID, bereichID,
-                    gespeichert?.positionen ?? Array(12).fill(null), neuerModus);
+                    gespeichert?.positionen ?? Array(15).fill(null), neuerModus);
                 modusText.textContent = neuerModus;
             } catch (error) {
                 console.error(error);
@@ -1201,7 +1202,7 @@ async function erfassungOeffnen(inventurID) {
                     liste.sort((a, b) => b.bestand - a.bestand ||
                         a.nummer.localeCompare(b.nummer, "de-DE", { numeric: true }));
                 }
-                const positionen = Array.from({ length: 12 }, (_, i) => liste[i]?.nummer ?? null);
+                const positionen = Array.from({ length: 15 }, (_, i) => liste[i]?.nummer ?? null);
                 await schnellauswahlSpeichern(inventurID, bereichID, positionen, modus);
                 await schnellwahlAnzeigen(bereichID);
             } catch (error) {
@@ -1289,11 +1290,12 @@ async function erfassungOeffnen(inventurID) {
         buchenButton.type = "submit";
         buchenButton.className = "primary-button";
         buchenButton.textContent = "Buchen";
-        formular.append(behaelterFeld, mengenFeld, minusButton, buchenButton);
-        // Rückgängig gehört zur manuellen Erfassung, wirkt aber auf alle Buchungsarten.
+        // Kompakte Eingabe: Rückgängig direkt neben dem Vorzeichen.
+        // Beide Schaltflächen behalten ihre vorhandenen Event-Listener.
+        formular.append(behaelterFeld, mengenFeld, minusButton, rueckgaengigButton, buchenButton);
         const manuellerKopf = document.createElement("div");
         manuellerKopf.className = "manual-entry-header";
-        manuellerKopf.append(erfassungsTitel, rueckgaengigButton);
+        manuellerKopf.append(erfassungsTitel);
         erfassungsKarte.append(manuellerKopf, formular);
         mainElement.appendChild(erfassungsKarte);
 
@@ -1904,7 +1906,8 @@ async function erfassungOeffnen(inventurID) {
                 await historieAktualisieren(
                     inventurID,
                     auswahl.value,
-                    historieInhalt
+                    historieInhalt,
+                    true
                 );
 
             } catch (error) {
@@ -1934,7 +1937,7 @@ async function erfassungOeffnen(inventurID) {
             try {
                 schnellSperreBeenden();
                 await letzteBuchungRueckgaengig(inventurID, auswahl.value);
-                await historieAktualisieren(inventurID, auswahl.value, historieInhalt);
+                await historieAktualisieren(inventurID, auswahl.value, historieInhalt, true);
                 rueckgaengigButton.classList.add("undo-success");
                 setTimeout(() => rueckgaengigButton.classList.remove("undo-success"), 300);
             } catch (error) {
@@ -1964,7 +1967,7 @@ async function erfassungOeffnen(inventurID) {
     }
 }
 
-async function historieAktualisieren(inventurID, bereichID, container) {
+async function historieAktualisieren(inventurID, bereichID, container, zumNeuesten = false) {
     const buchungen = await bereichBuchungenLaden(bereichID);
     const gefiltert = buchungen.filter(b => b.inventurID === inventurID)
         .sort((a, b) => b.buchungsNummer - a.buchungsNummer);
@@ -1989,6 +1992,9 @@ async function historieAktualisieren(inventurID, bereichID, container) {
     const body = document.createElement("tbody");
     for (const buchung of gefiltert) {
         const zeile = document.createElement("tr");
+        if (buchung.menge < 0 && !buchung.istRueckgaengig) {
+            zeile.classList.add("negative-booking-row");
+        }
         const werte = [
             buchung.behaelterNummer,
             buchung.menge > 0 ? "+" + buchung.menge : String(buchung.menge),
@@ -2006,4 +2012,7 @@ async function historieAktualisieren(inventurID, bereichID, container) {
     }
     tabelle.append(kopf, body);
     container.appendChild(tabelle);
+    // Neueste Buchung steht in der absteigend sortierten Historie oben.
+    // Nur nach erfolgreicher Buchung/Rücknahme zurückspringen, nicht beim Lesen.
+    if (zumNeuesten) container.scrollTop = 0;
 }
