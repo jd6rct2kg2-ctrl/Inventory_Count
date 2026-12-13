@@ -7,7 +7,7 @@
 
 // MARK: Bei einer neuen App-Version erhöhen
 
-const APP_VERSION = "0.4";
+const APP_VERSION = "0.5";
 
 const CACHE_NAME =
     "inventur-pwa-v" + APP_VERSION;
@@ -24,7 +24,8 @@ const APP_DATEIEN = [
     "./app.js",
     "./db.js",
     "./manifest.json",
-    "./xlsx.full.min.js"
+    "./xlsx.full.min.js",
+    "./icon-512.png"
 ];
 
 
