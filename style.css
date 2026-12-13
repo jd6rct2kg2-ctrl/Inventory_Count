@@ -1600,3 +1600,96 @@ main.capture-screen {
         display: flex;
     }
 }
+/* Schritt 44.1: Bestandsauswertung */
+.capture-screen .capture-evaluation-panel {
+    grid-row: 2 / -1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    margin: 0;
+}
+.capture-screen .capture-evaluation-panel[hidden] { display: none !important; }
+.capture-screen .evaluation-summary {
+    flex-shrink: 0;
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--secondary);
+}
+.capture-screen .evaluation-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.capture-screen .evaluation-table th { position: sticky; top: 0; z-index: 1; }
+.capture-screen .evaluation-table td:last-child,
+.capture-screen .evaluation-table th:last-child { text-align: right; }
+/* =========================================
+   AUSWERTUNG: FILTER
+========================================= */
+
+.evaluation-filters {
+    disp*ay: grid;
+    grid-template-column*: 1fr 1fr;
+    gap: 8px;
+
+    marg*n-bottom: 10px;
+}
+
+.evaluation-fil*ers select,
+.evaluation-filters in*ut {
+    width: 100%;
+    min-widt*: 0;
+    min-height: 42px;
+
+    pa*ding: 8px 10px;
+
+    border: 1px s*lid var(--border);
+    border-radi*s: 10px;
+
+    background: var(--ba*kground);
+    color: var(--text);
+*    font-size: 14px;
+}
+
+.evaluatio*-filters input:focus,
+.evaluation-*ilters select:focus {
+    outline:*2px solid var(--primary-light);
+  * outline-offset: 2px;
+}
+
+@media (m*x-width: 375px) {
+
+    .evaluation*filters {
+        gap: 5px;
+    }
+*    .evaluation-filters select,
+  * .evaluation-filters input {
+     *  padding: 7px 6px;
+        font-s*ze: 12px;
+    }
+}
+/* =========================================
+   EXPORT-SCHALTFLÄCHEN NEBENEINANDER
+========================================= */
+
+.export-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    margin-bottom: 10px;
+}
+
+.export-buttons .primary-button {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+
+    margin: 0 !important;
+    padding: 8px 6px;
+
+    font-size: 13px;
+    border-radius: 10px;
+}

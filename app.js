@@ -97,24 +97,45 @@ async function neueInventurErstellen() {
 }
 
 newInventoryButton.addEventListener("click", neueInventurErstellen);
-settingsButton.addEventListener("click", () => {
+// ==========================================
+// EINSTELLUNGEN
+// ==========================================
 
-    // Einstellungsdialog erstellen
+settingsButton.addEventListener("click", () => {
 
     const dialog = document.createElement("dialog");
     dialog.className = "edit-dialog settings-dialog";
 
+    // Überschrift
+
     const titel = document.createElement("h2");
     titel.textContent = "Einstellungen";
 
-    // Sperrzeit
+    // ======================================
+    // GRUPPE: ERFASSUNG
+    // ======================================
+
+    const gruppe = document.createElement("section");
+    gruppe.className = "settings-group";
+
+    const gruppenTitel = document.createElement("h3");
+    gruppenTitel.textContent = "Erfassung";
+
+    const einstellung = document.createElement("div");
+    einstellung.className = "settings-item";
+
+    const kopf = document.createElement("div");
+    kopf.className = "settings-item-header";
 
     const beschriftung = document.createElement("label");
-    beschriftung.className = "settings-label";
     beschriftung.textContent = "Buchungssperrzeit";
 
     const wertAnzeige = document.createElement("strong");
     wertAnzeige.className = "settings-value";
+
+    kopf.append(beschriftung, wertAnzeige);
+
+    // Schieberegler
 
     const regler = document.createElement("input");
 
@@ -123,11 +144,20 @@ settingsButton.addEventListener("click", () => {
     regler.max = "1000";
     regler.step = "50";
 
-    regler.value = String(sperrzeitEinstellungLaden());
+    regler.value = String(
+        sperrzeitEinstellungLaden()
+    );
 
     regler.className = "settings-slider";
 
+    regler.setAttribute(
+        "aria-label",
+        "Buchungssperrzeit in Millisekunden"
+    );
+
     wertAnzeige.textContent = regler.value + " ms";
+
+    // Einstellung speichern
 
     regler.addEventListener("input", () => {
 
@@ -135,30 +165,46 @@ settingsButton.addEventListener("click", () => {
 
         wertAnzeige.textContent = wert + " ms";
 
-        // Sofort dauerhaft speichern
-
         try {
+
             localStorage.setItem(
                 "inventur_sperrzeit",
                 String(wert)
             );
+
         } catch (error) {
+
             console.error(error);
-            alert("Die Einstellung konnte nicht gespeichert werden.");
+
+            alert(
+                "Die Einstellung konnte nicht gespeichert werden."
+            );
         }
     });
 
     // Beschreibung
 
     const hinweis = document.createElement("p");
-
     hinweis.className = "settings-hint";
 
     hinweis.textContent =
         "Verhindert versehentliche Doppelbuchungen " +
-        "über die Behälter-Schnellauswahl.";
+        "über die Schnellauswahl.";
 
-    // Schließen
+    einstellung.append(
+        kopf,
+        regler,
+        hinweis
+    );
+
+    gruppe.append(
+        gruppenTitel,
+        einstellung
+    );
+
+    // ======================================
+    // SCHLIESSEN
+    // ======================================
 
     const fertig = document.createElement("button");
 
@@ -174,14 +220,9 @@ settingsButton.addEventListener("click", () => {
         dialog.remove();
     });
 
-    // Elemente zusammensetzen
-
     dialog.append(
         titel,
-        beschriftung,
-        wertAnzeige,
-        regler,
-        hinweis,
+        gruppe,
         fertig
     );
 
@@ -906,37 +947,466 @@ async function erfassungOeffnen(inventurID) {
             <span>Auswertung</span>
         `;
 
-        auswertungTab.disabled = true;
-        auswertungTab.title = "Auswertung folgt später";
+        // Bestandsauswertung: getrennte Ansicht, keine Buchungen verändern.
+        const auswertungKarte = document.createElement("section");
+        auswertungKarte.className = "card capture-evaluation-panel";
+        auswertungKarte.hidden = true;
+        const auswertungTitel = document.createElement("h2");
+        auswertungTitel.textContent = "Bestandsauswertung";
+        // ==========================================
+        // AUSWERTUNG: FILTER
+        // ==========================================
 
-        // Historie im Vollbild öffnen
+        const filterBereich = document.createElement("div");
+        filterBereich.className = "evaluation-filters";
 
-        historieTab.addEventListener("click", () => {
+        // Bereichsauswahl
 
-            erfassungTab.classList.remove("active");
-            historieTab.classList.add("active");
+        const bereichFilter = document.createElement("select");
+        bereichFilter.setAttribute(
+            "aria-label",
+            "Auswertungsbereich auswählen"
+        );
 
-            schnellwahlKarte.hidden = true;
-            erfassungsKarte.hidden = true;
-            mengenKarte.hidden = true;
+        const alleOption = document.createElement("option");
+        alleOption.value = "";
+        alleOption.textContent = "Alle Bereiche";
 
-            historieKarte.classList.add("history-fullscreen");
+        bereichFilter.appendChild(alleOption);
 
+        for (const bereich of bereiche) {
+
+            const option = document.createElement("option");
+
+            option.value = bereich.id;
+            option.textContent = bereich.name;
+
+            bereichFilter.appendChild(option);
+        }
+
+        // Behältersuche
+
+        const behaelterSuche = document.createElement("input");
+
+        behaelterSuche.type = "search";
+        behaelterSuche.placeholder = "Behälter suchen";
+        behaelterSuche.setAttribute(
+            "aria-label",
+            "Nach Behälternummer suchen"
+        );
+
+        behaelterSuche.autocomplete = "off";
+
+        filterBereich.append(
+            bereichFilter,
+            behaelterSuche
+        );
+        
+        // ==========================================
+        // MARK: CSV-EXPORT SCHALTFLÄCHE
+        // ==========================================
+
+        const csvExportButton = document.createElement("button");
+
+        csvExportButton.type = "button";
+        csvExportButton.className = "primary-button";
+        csvExportButton.textContent = "CSV exportieren";
+
+        // ==========================================
+        // EXCEL-EXPORT SCHALTFLÄCHE
+        // ==========================================
+
+        const excelExportButton = document.createElement("button");
+
+        excelExportButton.type = "button";
+        excelExportButton.className = "primary-button";
+        excelExportButton.textContent = "Excel exportieren";
+
+        excelExportButton.style.marginBottom = "10px";
+        
+        csvExportButton.style.marginBottom = "10px";
+        
+        const auswertungInfo = document.createElement("p");
+        auswertungInfo.className = "evaluation-summary";
+        const auswertungInhalt = document.createElement("div");
+        auswertungInhalt.className = "evaluation-content";
+        // Export-Schaltflächen gruppieren
+
+        const exportButtons = document.createElement("div");
+        exportButtons.className = "export-buttons";
+
+        exportButtons.append(
+            csvExportButton,
+            excelExportButton
+        );
+
+        auswertungKarte.append(
+            auswertungTitel,
+            filterBereich,
+            auswertungInfo,
+            exportButtons,
+            auswertungInhalt
+        );
+        mainElement.appendChild(auswertungKarte);
+
+        let aktuelleExportZeilen = [];
+        
+        async function auswertungAktualisieren() {
+            const buchungen = await buchungenLaden(inventurID);
+            const bestaende = new Map();
+            const bereichNamen = new Map(bereiche.map(b => [b.id, b.name]));
+            for (const buchung of buchungen) {
+                if (buchung.istRueckgaengig || !bereichNamen.has(buchung.bereichID)) continue;
+                const key = JSON.stringify([buchung.bereichID, buchung.behaelterNummer]);
+                if (!bestaende.has(key)) {
+                    bestaende.set(key, {
+                        bereichID: buchung.bereichID,
+                        bereich: bereichNamen.get(buchung.bereichID),
+                        nummer: buchung.behaelterNummer,
+                        bestand: 0
+                    });
+                }
+                const eintrag = bestaende.get(key);
+                const neuerBestand = eintrag.bestand + buchung.menge;
+                if (!Number.isSafeInteger(neuerBestand)) throw new Error("Zahlenüberlauf bei der Auswertung.");
+                eintrag.bestand = neuerBestand;
+            }
+            const ausgewaehlterBereich = bereichFilter.value;
+
+            const suchtext = behaelterSuche.value.trim();
+
+            const zeilen = [...bestaende.values()]
+
+                .filter(eintrag => {
+
+                    const bereichPasst =
+                        !ausgewaehlterBereich ||
+                        eintrag.bereichID === ausgewaehlterBereich;
+
+                    const behaelterPasst =
+                        !suchtext ||
+                        eintrag.nummer.includes(suchtext);
+
+                    return bereichPasst && behaelterPasst;
+                })
+
+                .sort((a, b) => {
+
+                    return a.bereich.localeCompare(
+                        b.bereich,
+                        "de-DE",
+                        { numeric: true }
+                    ) ||
+
+                    a.nummer.localeCompare(
+                        b.nummer,
+                        "de-DE",
+                        { numeric: true }
+                    );
+                });
+            
+            aktuelleExportZeilen = zeilen.map(eintrag => ({
+                bereich: eintrag.bereich,
+                nummer: eintrag.nummer,
+                bestand: eintrag.bestand
+            }));
+            
+            const gesamt = zeilen.reduce((summe, zeile) => summe + zeile.bestand, 0);
+            if (!Number.isSafeInteger(gesamt)) throw new Error("Zahlenüberlauf bei der Gesamtsumme.");
+            auswertungInfo.textContent = `${zeilen.length} Behälterpositionen · Gesamtbestand: ${gesamt}`;
+            auswertungInhalt.replaceChildren();
+            if (!zeilen.length) {
+                const leer = document.createElement("div");
+                leer.className = "empty-state";
+                leer.textContent = "Noch keine aktiven Buchungen vorhanden.";
+                auswertungInhalt.appendChild(leer);
+                return;
+            }
+            const tabelle = document.createElement("table");
+            tabelle.className = "history-table evaluation-table";
+            const thead = document.createElement("thead");
+            const kopfzeile = document.createElement("tr");
+            for (const text of ["Bereich", "Behälter", "Bestand"]) {
+                const th = document.createElement("th");
+                th.textContent = text;
+                kopfzeile.appendChild(th);
+            }
+            thead.appendChild(kopfzeile);
+            const tbody = document.createElement("tbody");
+            for (const eintrag of zeilen) {
+                const tr = document.createElement("tr");
+                for (const wert of [eintrag.bereich, eintrag.nummer, String(eintrag.bestand)]) {
+                    const td = document.createElement("td");
+                    td.textContent = wert;
+                    tr.appendChild(td);
+                }
+                tbody.appendChild(tr);
+            }
+            tabelle.append(thead, tbody);
+            auswertungInhalt.appendChild(tabelle);
+        }
+
+        // ==========================================
+        // AUSWERTUNGSFILTER AKTUALISIEREN
+        // ==========================================
+
+        bereichFilter.addEventListener("change", async () => {
+
+            try {
+                await auswertungAktualisieren();
+            } catch (error) {
+                console.error(error);
+                alert("Die Auswertung konnte nicht aktualisiert werden.");
+            }
         });
 
-        // Zur Erfassung zurückkehren
+        behaelterSuche.addEventListener("input", async () => {
 
-        erfassungTab.addEventListener("click", () => {
+            try {
+                await auswertungAktualisieren();
+            } catch (error) {
+                console.error(error);
+            }
+        });
+        
+        // ==========================================
+        // EXCEL-EXPORT
+        // ==========================================
 
-            historieTab.classList.remove("active");
-            erfassungTab.classList.add("active");
+        excelExportButton.addEventListener("click", () => {
 
-            schnellwahlKarte.hidden = false;
-            erfassungsKarte.hidden = false;
-            mengenKarte.hidden = false;
+            try {
+
+                if (typeof XLSX === "undefined") {
+                    alert("Die Excel-Bibliothek wurde nicht geladen.");
+                    return;
+                }
+
+                if (aktuelleExportZeilen.length === 0) {
+                    alert("Keine Bestände zum Exportieren vorhanden.");
+                    return;
+                }
+
+                // Excel-Daten vorbereiten
+
+                const daten = [
+                    ["Bereich", "Behälternummer", "Bestand"]
+                ];
+
+                for (const eintrag of aktuelleExportZeilen) {
+
+                    daten.push([
+                        String(eintrag.bereich),
+                        String(eintrag.nummer),
+                        Number(eintrag.bestand)
+                    ]);
+                }
+
+                // Gesamtsumme berechnen
+
+                const gesamt = aktuelleExportZeilen.reduce(
+                    (summe, eintrag) =>
+                        summe + Number(eintrag.bestand),
+                    0
+                );
+
+                if (!Number.isSafeInteger(gesamt)) {
+                    throw new Error("Ungültige Gesamtsumme.");
+                }
+
+                daten.push([
+                    "Gesamtsumme",
+                    "",
+                    gesamt
+                ]);
+
+                // Arbeitsblatt erstellen
+
+                const arbeitsblatt = XLSX.utils.aoa_to_sheet(daten);
+
+                // Behälternummern ausdrücklich als Text speichern
+
+                for (let zeile = 1; zeile <= aktuelleExportZeilen.length; zeile++) {
+
+                    const adresse = "B" + (zeile + 1);
+
+                    arbeitsblatt[adresse] = {
+                        t: "s",
+                        v: String(aktuelleExportZeilen[zeile - 1].nummer)
+                    };
+                }
+
+                // Spaltenbreiten
+
+                arbeitsblatt["!cols"] = [
+                    { wch: 28 },
+                    { wch: 22 },
+                    { wch: 16 }
+                ];
+
+                // Autofilter nur für die Bestandsdaten
+
+                arbeitsblatt["!autofilter"] = {
+                    ref: "A1:C" + (aktuelleExportZeilen.length + 1)
+                };
+
+                // Arbeitsmappe erstellen
+
+                const arbeitsmappe = XLSX.utils.book_new();
+
+                XLSX.utils.book_append_sheet(
+                    arbeitsmappe,
+                    arbeitsblatt,
+                    "Bestandsauswertung"
+                );
+
+                // Dateiname
+
+                const datum = new Date()
+                    .toLocaleDateString("sv-SE");
+
+                const dateiname =
+                    "Inventur_Auswertung_" + datum + ".xlsx";
+
+                // Excel-Datei erzeugen
+
+                XLSX.writeFile(
+                    arbeitsmappe,
+                    dateiname,
+                    {
+                        bookType: "xlsx"
+                    }
+                );
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert(
+                    "Der Excel-Export konnte nicht erstellt werden."
+                );
+            }
+        });
+        
+        function ansichtWechseln(ziel) {
+            erfassungTab.classList.toggle("active", ziel === "erfassung");
+            historieTab.classList.toggle("active", ziel === "historie");
+            auswertungTab.classList.toggle("active", ziel === "auswertung");
+            schnellwahlKarte.hidden = ziel !== "erfassung";
+            erfassungsKarte.hidden = ziel !== "erfassung";
+            mengenKarte.hidden = ziel !== "erfassung";
+            historieKarte.hidden = ziel === "auswertung";
+            historieKarte.classList.toggle("history-fullscreen", ziel === "historie");
+            auswertungKarte.hidden = ziel !== "auswertung";
+        }
 
 
-            historieKarte.classList.remove("history-fullscreen");
+        historieTab.addEventListener("click", () => ansichtWechseln("historie"));
+        erfassungTab.addEventListener("click", () => ansichtWechseln("erfassung"));
+        auswertungTab.addEventListener("click", async () => {
+            try {
+                await auswertungAktualisieren();
+                ansichtWechseln("auswertung");
+            } catch (error) {
+                console.error(error);
+                alert("Die Bestandsauswertung konnte nicht geladen werden: " + error.message);
+            }
+        });
+        
+        // ==========================================
+        // CSV-EXPORT
+        // ==========================================
+
+        csvExportButton.addEventListener("click", () => {
+
+            try {
+
+                if (aktuelleExportZeilen.length === 0) {
+                    alert("Keine Bestände zum Exportieren vorhanden.");
+                    return;
+                }
+
+                // CSV-Zellen sicher formatieren
+
+                function csvZelle(wert) {
+
+                    let text = String(wert);
+
+                    // Tabellenkalkulationsformeln verhindern
+                    if (/^[\s]*[=+\-@]/.test(text)) {
+                        text = "'" + text;
+                    }
+
+                    return '"' + text.replace(/"/g, '""') + '"';
+                }
+
+                // Tabellenkopf
+
+                const zeilen = [
+                    ["Bereich", "Behälternummer", "Bestand"]
+                ];
+
+                // Bestandsdaten
+
+                for (const eintrag of aktuelleExportZeilen) {
+
+                    zeilen.push([
+                        eintrag.bereich,
+                        eintrag.nummer,
+                        eintrag.bestand
+                    ]);
+                }
+
+                // CSV zusammensetzen
+
+                const csv = zeilen
+                    .map(zeile =>
+                        zeile.map(csvZelle).join(";")
+                    )
+                    .join("\r\n");
+
+                // UTF-8 mit BOM für Excel
+
+                const blob = new Blob(
+                    ["\uFEFF" + csv],
+                    {
+                        type: "text/csv;charset=utf-8"
+                    }
+                );
+
+                // Dateiname
+
+                const datum = new Date()
+                    .toISOString()
+                    .slice(0, 10);
+
+                const dateiname =
+                    "Inventur_Auswertung_" + datum + ".csv";
+
+                // Download auslösen
+
+                const url = URL.createObjectURL(blob);
+
+                const link = document.createElement("a");
+
+                link.href = url;
+                link.download = dateiname;
+
+                document.body.appendChild(link);
+
+                link.click();
+                link.remove();
+
+                setTimeout(() => {
+                    URL.revokeObjectURL(url);
+                }, 60000);
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert("Die CSV-Datei konnte nicht erstellt werden.");
+            }
         });
 
         untereNavigation.append(
