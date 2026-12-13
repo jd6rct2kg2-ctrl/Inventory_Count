@@ -1791,14 +1791,21 @@ main.capture-screen {
     opacity: 0.55;
 }
 /* =========================================
-   IPHONE TOUCH-OPTIMIERUNG
-   DOPPELTIPP-ZOOM VERHINDERN
+   IPHONE TOUCH-OPTIMIERUNG V2
+   ZOOM IN DER ERFASSUNG VERHINDERN
 ========================================= */
+
+/* Erfassungsoberfläche */
+
+main.capture-screen {
+    touch-action: none;
+}
 
 /* Behälter-Schnellauswahl */
 
-.quick-button {
-    touch-action: manipulation;
+.capture-screen .quick-grid,
+.capture-screen .quick-button {
+    touch-action: none;
 
     -webkit-user-select: none;
     user-select: none;
@@ -1808,12 +1815,31 @@ main.capture-screen {
 
 /* Mengen-Schnellauswahl */
 
-.quantity-button,
-.quantity-minus {
-    touch-action: manipulation;
+.capture-screen .capture-quantity-panel,
+.capture-screen .quantity-grid,
+.capture-screen .quantity-button,
+.capture-screen .quantity-minus {
+    touch-action: none;
 
     -webkit-user-select: none;
     user-select: none;
 
     -webkit-tap-highlight-color: transparent;
+}
+
+/* Eingabefelder bleiben bedienbar */
+
+.capture-screen input,
+.capture-screen select {
+    touch-action: manipulation;
+
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* Historie weiterhin scrollbar */
+
+.capture-screen .booking-history,
+.capture-screen .evaluation-content {
+    touch-action: pan-y;
 }

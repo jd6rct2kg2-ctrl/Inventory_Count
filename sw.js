@@ -7,7 +7,7 @@
 
 // MARK: Bei einer neuen App-Version erhöhen
 
-const APP_VERSION = "0.5";
+const APP_VERSION = "0.6";
 
 const CACHE_NAME =
     "inventur-pwa-v" + APP_VERSION;
