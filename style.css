@@ -1790,3 +1790,30 @@ main.capture-screen {
 .update-dialog button:disabled {
     opacity: 0.55;
 }
+/* =========================================
+   IPHONE TOUCH-OPTIMIERUNG
+   DOPPELTIPP-ZOOM VERHINDERN
+========================================= */
+
+/* Behälter-Schnellauswahl */
+
+.quick-button {
+    touch-action: manipulation;
+
+    -webkit-user-select: none;
+    user-select: none;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Mengen-Schnellauswahl */
+
+.quantity-button,
+.quantity-minus {
+    touch-action: manipulation;
+
+    -webkit-user-select: none;
+    user-select: none;
+
+    -webkit-tap-highlight-color: transparent;
+}
