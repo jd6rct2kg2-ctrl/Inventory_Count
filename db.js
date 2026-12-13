@@ -259,6 +259,176 @@ async function inventurLaden(id) {
 }
 
 
+// Vollständige lokale Sicherung und atomare Wiederherstellung.
+const BACKUP_STORES = ["inventuren", "bereiche", "buchungen", "schnellauswahl"];
+
+async function inventurBackupErstellen() {
+    const db = await datenbankOeffnen();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(BACKUP_STORES, "readonly");
+        const daten = {};
+        for (const name of BACKUP_STORES) {
+            const anfrage = tx.objectStore(name).getAll();
+            anfrage.onsuccess = () => { daten[name] = anfrage.result; };
+        }
+        tx.oncomplete = () => { db.close(); resolve({
+            format: "InventurPWA-Backup", version: 1,
+            erstelltAm: new Date().toISOString(),
+            daten
+        }); };
+        tx.onabort = () => { db.close(); reject(tx.error || new Error("Sicherung fehlgeschlagen.")); };
+        tx.onerror = () => { /* onabort meldet Fehler */ };
+    });
+}
+
+function inventurBackupPruefen(backup) {
+    if (!backup || backup.format !== "InventurPWA-Backup" || backup.version !== 1 ||
+        !backup.daten || typeof backup.daten !== "object") {
+        throw new Error("Ungültiges oder nicht unterstütztes Backupformat.");
+    }
+    const daten = backup.daten;
+    for (const name of BACKUP_STORES) {
+        if (!Array.isArray(daten[name]) || daten[name].length > 1000000) {
+            throw new Error("Ungültige Daten in " + name);
+        }
+    }
+    function eindeutigeIds(zeilen, feld) {
+        const ids = new Set();
+        for (const eintrag of zeilen) {
+            if (!eintrag || typeof eintrag !== "object" || Array.isArray(eintrag) ||
+                typeof eintrag[feld] !== "string" || !eintrag[feld] || ids.has(eintrag[feld])) {
+                throw new Error("Ungültige oder doppelte Kennung in " + feld);
+            }
+            ids.add(eintrag[feld]);
+        }
+        return ids;
+    }
+    const inventuren = eindeutigeIds(daten.inventuren, "id");
+    const bereiche = eindeutigeIds(daten.bereiche, "id");
+    eindeutigeIds(daten.buchungen, "id");
+    eindeutigeIds(daten.schnellauswahl, "bereichID");
+    for (const i of daten.inventuren) {
+        if (typeof i.name !== "string" || !i.name.trim() ||
+            !["Aktiv", "Abgeschlossen"].includes(i.status)) throw new Error("Ungültige Inventur.");
+    }
+    for (const b of daten.bereiche) {
+        if (!inventuren.has(b.inventurID) || typeof b.name !== "string") throw new Error("Ungültiger Bereichsbezug.");
+    }
+    for (const b of daten.buchungen) {
+        if (!inventuren.has(b.inventurID) || !bereiche.has(b.bereichID) ||
+            typeof b.behaelterNummer !== "string" || !Number.isSafeInteger(b.menge) ||
+            !Number.isSafeInteger(b.buchungsNummer)) throw new Error("Ungültige Buchung.");
+    }
+    for (const w of daten.schnellauswahl) {
+        if (!inventuren.has(w.inventurID) || !bereiche.has(w.bereichID) ||
+            !Array.isArray(w.positionen)) throw new Error("Ungültige Schnellauswahl.");
+    }
+    return daten;
+}
+
+async function inventurBackupWiederherstellen(backup) {
+    const daten = inventurBackupPruefen(backup);
+    const db = await datenbankOeffnen();
+    return new Promise((resolve, reject) => {
+        let tx;
+        try {
+            tx = db.transaction(BACKUP_STORES, "readwrite");
+            for (const name of BACKUP_STORES) {
+                const store = tx.objectStore(name);
+                store.clear();
+                for (const eintrag of daten[name]) store.put(eintrag);
+            }
+            tx.oncomplete = () => { db.close(); resolve(); };
+            tx.onabort = () => { db.close(); reject(tx.error || new Error("Wiederherstellung fehlgeschlagen.")); };
+            tx.onerror = () => { /* onabort meldet Fehler */ };
+        } catch (error) {
+            if (tx) tx.abort();
+            db.close();
+            reject(error);
+        }
+    });
+}
+
+// Gesamte Inventur samt abhängigen Daten in EINER Transaktion löschen.
+async function inventurVollstaendigLoeschen(inventurID, erwarteterName) {
+    const db = await datenbankOeffnen();
+    return new Promise((resolve, reject) => {
+        let tx;
+        try {
+            tx = db.transaction(
+                ["inventuren", "bereiche", "buchungen", "schnellauswahl"],
+                "readwrite"
+            );
+            const inventuren = tx.objectStore("inventuren");
+            const pruefung = inventuren.get(inventurID);
+            pruefung.onsuccess = () => {
+                const inventur = pruefung.result;
+                if (!inventur || inventur.name !== erwarteterName) {
+                    tx.abort();
+                    return;
+                }
+                // IndexedDB-Transaktion: Alle Löschungen erfolgreich oder keine.
+                for (const name of ["bereiche", "buchungen", "schnellauswahl"]) {
+                    const store = tx.objectStore(name);
+                    const cursorAnfrage = store.index("inventurID")
+                        .openKeyCursor(IDBKeyRange.only(inventurID));
+                    cursorAnfrage.onsuccess = () => {
+                        const cursor = cursorAnfrage.result;
+                        if (!cursor) return;
+                        store.delete(cursor.primaryKey);
+                        cursor.continue();
+                    };
+                }
+                inventuren.delete(inventurID);
+            };
+            tx.oncomplete = () => { db.close(); resolve(); };
+            tx.onabort = () => { db.close(); reject(tx.error || new Error("Inventur nicht gefunden oder Name verändert.")); };
+            tx.onerror = () => { /* onabort liefert die Fehlermeldung */ };
+        } catch (error) {
+            db.close();
+            reject(error);
+        }
+    });
+}
+
+// Inventurstatus ändern, ohne eine neue Datenbankversion zu benötigen.
+async function inventurStatusSetzen(inventurID, neuerStatus) {
+    if (!["Aktiv", "Abgeschlossen"].includes(neuerStatus)) {
+        throw new Error("Ungültiger Inventurstatus.");
+    }
+    const db = await datenbankOeffnen();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction("inventuren", "readwrite");
+        const store = tx.objectStore("inventuren");
+        const request = store.get(inventurID);
+        let aktualisiert;
+        request.onsuccess = () => {
+            const inventur = request.result;
+            if (!inventur) { tx.abort(); return; }
+            if (inventur.status !== (neuerStatus === "Aktiv" ? "Abgeschlossen" : "Aktiv")) {
+                tx.abort(); return;
+            }
+            inventur.status = neuerStatus;
+            inventur.bearbeitetAm = new Date().toISOString();
+            if (neuerStatus === "Abgeschlossen") inventur.abgeschlossenAm = inventur.bearbeitetAm;
+            else inventur.abgeschlossenAm = null;
+            aktualisiert = inventur;
+            store.put(inventur);
+        };
+        tx.oncomplete = () => { db.close(); resolve(aktualisiert); };
+        tx.onabort = () => { db.close(); reject(tx.error || new Error("Statusänderung nicht möglich.")); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+    });
+}
+
+async function inventurAktivPruefen(inventurID) {
+    const inventur = await inventurLaden(inventurID);
+    if (!inventur || inventur.status !== "Aktiv") {
+        throw new Error("Diese Inventur ist abgeschlossen und kann nicht verändert werden.");
+    }
+    return inventur;
+}
+
 // ==========================================
 // MARK: BEREICHE
 // ==========================================
@@ -266,6 +436,7 @@ async function inventurLaden(id) {
 // Neuen Bereich speichern
 
 async function bereichSpeichern(bereich) {
+    await inventurAktivPruefen(bereich.inventurID);
 
     return datenbankAktion(
         "bereiche",
@@ -307,6 +478,9 @@ async function bereichLaden(id) {
 // Bereich löschen
 
 async function bereichLoeschen(id) {
+    const bereich = await bereichLaden(id);
+    if (!bereich) return;
+    await inventurAktivPruefen(bereich.inventurID);
 
     return datenbankAktion(
         "bereiche",
@@ -503,6 +677,8 @@ async function letzteBuchungRueckgaengig(
     bereichID
 ) {
 
+    await inventurAktivPruefen(inventurID);
+
     // Buchungen des Bereichs laden
 
     const buchungen = await bereichBuchungenLaden(bereichID);
@@ -575,6 +751,7 @@ async function schnellauswahlSpeichern(
     modus
 ) {
 
+    await inventurAktivPruefen(inventurID);
     // Immer genau 12 Positionen speichern
 
     const gespeichertePositionen =

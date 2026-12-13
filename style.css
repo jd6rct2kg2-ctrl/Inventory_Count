@@ -1,58 +1,34 @@
-/* =========================================
-   INVENTUR PWA
-   MODERNES IOS DESIGN V2
-========================================= */
-
-/* FARBEN - HELLES DESIGN */
+/* Inventur-PWA | Konsolidierte Styles | Stand 13.12.2026 */
 
 :root {
     color-scheme: light;
-
     --primary: #142d4d;
     --primary-light: #2463a6;
-
     --background: #edf1f6;
     --surface: #ffffff;
-
     --text: #172638;
     --secondary: #687789;
-
     --border: #dce3ec;
-
     --success: #22a06b;
     --danger: #e5484d;
-
     --shadow: 0 3px 14px rgba(20, 40, 70, 0.06);
 }
 
-/* FARBEN - DUNKLES DESIGN */
-
 @media (prefers-color-scheme: dark) {
-
     :root {
         color-scheme: dark;
-
         --primary: #111b2b;
         --primary-light: #2864aa;
-
         --background: #0b1018;
         --surface: #19212d;
-
         --text: #f2f5fa;
         --secondary: #9ba9bb;
-
         --border: #303d4e;
-
         --success: #30c48d;
         --danger: #ff5a65;
-
         --shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
     }
 }
-
-/* =========================================
-   GRUNDEINSTELLUNGEN
-========================================= */
 
 * {
     box-sizing: border-box;
@@ -66,17 +42,13 @@ html {
 body {
     margin: 0;
     min-height: 100%;
-
-    font-family:
-        -apple-system,
+    font-family: -apple-system,
         BlinkMacSystemFont,
         "SF Pro Display",
         "Segoe UI",
         sans-serif;
-
     background: var(--background);
     color: var(--text);
-
     -webkit-font-smoothing: antialiased;
 }
 
@@ -102,10 +74,6 @@ select:focus-visible {
     outline-offset: 2px;
 }
 
-/* =========================================
-   APP-CONTAINER
-========================================= */
-
 .app {
     width: 100%;
     max-width: 900px;
@@ -113,18 +81,12 @@ select:focus-visible {
     margin: 0 auto;
 }
 
-/* =========================================
-   KOPFBEREICH
-========================================= */
-
 .app-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     min-height: 48px;
     padding: 5px 12px;
-
     background: var(--primary);
     color: white;
 }
@@ -140,46 +102,30 @@ select:focus-visible {
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 40px;
     height: 40px;
-
     border: none;
     border-radius: 10px;
-
     background: transparent;
     color: white;
-
     font-size: 22px;
 }
-
-/* =========================================
-   HAUPTBEREICH
-========================================= */
 
 main {
     padding: 7px;
 }
 
-/* =========================================
-   KARTEN
-========================================= */
-
 .card {
     margin-bottom: 7px;
     padding: 10px;
-
     background: var(--surface);
-
     border: 1px solid var(--border);
     border-radius: 12px;
-
     box-shadow: var(--shadow);
 }
 
 .card h2 {
     margin: 0 0 8px;
-
     font-size: 15px;
     font-weight: 700;
     letter-spacing: -0.2px;
@@ -190,27 +136,17 @@ main {
     color: var(--secondary);
 }
 
-/* =========================================
-   ALLGEMEINE SCHALTFLÄCHEN
-========================================= */
-
 .primary-button {
     width: 100%;
     min-height: 42px;
-
     padding: 9px 12px;
-
     border: none;
     border-radius: 9px;
-
     background: var(--primary-light);
     color: white;
-
     font-size: 15px;
     font-weight: 600;
-
-    transition:
-        background 0.15s ease,
+    transition: background 0.15s ease,
         transform 0.1s ease;
 }
 
@@ -225,41 +161,28 @@ main {
 .secondary-button {
     width: 100%;
     min-height: 38px;
-
     padding: 7px 10px;
     margin-bottom: 7px;
-
     border: 1px solid var(--border);
     border-radius: 9px;
-
     background: var(--surface);
     color: var(--text);
-
     font-size: 13px;
     font-weight: 500;
 }
-
-/* =========================================
-   INVENTUR- UND BEREICHSVERWALTUNG
-========================================= */
 
 .inventory-entry {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     width: 100%;
     min-height: 48px;
-
     padding: 10px 12px;
     margin-bottom: 6px;
-
     background: var(--background);
     color: var(--text);
-
     border: 1px solid var(--border);
     border-radius: 9px;
-
     text-align: left;
     font-size: 15px;
 }
@@ -272,7 +195,6 @@ main {
 .inventory-entry small {
     display: block;
     margin-top: 4px;
-
     color: var(--secondary);
     font-size: 12px;
 }
@@ -288,19 +210,12 @@ main {
 
 .empty-state {
     padding: 14px;
-
     background: var(--background);
     color: var(--secondary);
-
     border-radius: 9px;
     text-align: center;
-
     font-size: 13px;
 }
-
-/* =========================================
-   BEREICHE HINZUFÜGEN
-========================================= */
 
 .area-form {
     display: flex;
@@ -311,15 +226,11 @@ main {
     flex: 1;
     min-width: 0;
     min-height: 42px;
-
     padding: 9px 11px;
-
     border: 1px solid var(--border);
     border-radius: 9px;
-
     background: var(--background);
     color: var(--text);
-
     font-size: 16px;
 }
 
@@ -328,20 +239,13 @@ main {
     padding: 9px 15px;
 }
 
-/* =========================================
-   BEREICH BEARBEITEN
-========================================= */
-
 .edit-dialog {
     width: min(90%, 380px);
     padding: 20px;
-
     border: 1px solid var(--border);
     border-radius: 16px;
-
     background: var(--surface);
     color: var(--text);
-
     box-shadow: 0 18px 45px rgba(0, 0, 0, 0.3);
 }
 
@@ -369,16 +273,12 @@ main {
 .edit-input {
     display: block;
     width: 100%;
-
     padding: 12px;
     margin: 12px 0;
-
     border: 1px solid var(--border);
     border-radius: 9px;
-
     background: var(--background);
     color: var(--text);
-
     font-size: 16px;
 }
 
@@ -395,20 +295,13 @@ main {
 .danger-button {
     min-height: 42px;
     padding: 10px;
-
     border: none;
     border-radius: 9px;
-
     background: #c92c3b;
     color: white;
-
     font-size: 15px;
     font-weight: 600;
 }
-
-/* =========================================
-   BEHÄLTER-SCHNELLAUSWAHL
-========================================= */
 
 .quick-header {
     display: flex;
@@ -419,9 +312,7 @@ main {
 .quick-header h2 {
     flex: 1;
     min-width: 0;
-
     margin: 0;
-
     font-size: 14px;
     font-weight: 700;
 }
@@ -429,7 +320,6 @@ main {
 .quick-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-
     gap: 6px;
     margin-top: 9px;
 }
@@ -438,23 +328,16 @@ main {
     width: 100%;
     min-width: 0;
     min-height: 50px;
-
     padding: 6px 4px;
-
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 9px;
-
     background: var(--primary-light);
     color: white;
-
     font-size: 17px;
     font-weight: 700;
-
     overflow: hidden;
     text-overflow: ellipsis;
-
-    transition:
-        background 0.15s ease,
+    transition: background 0.15s ease,
         transform 0.1s ease;
 }
 
@@ -465,55 +348,38 @@ main {
 .quick-button.quick-empty {
     background: var(--background);
     border-color: var(--border);
-
     color: var(--secondary);
     opacity: 0.55;
 }
-
-/* =========================================
-   MODUS-SCHALTER
-========================================= */
 
 .quick-mode {
     display: flex;
     align-items: center;
     gap: 6px;
-
     white-space: nowrap;
-
     font-size: 12px;
     color: var(--secondary);
-
     cursor: pointer;
 }
 
 .quick-mode input {
     width: 34px;
     height: 20px;
-
     accent-color: var(--primary-light);
     cursor: pointer;
 }
-
-/* =========================================
-   REFRESH
-========================================= */
 
 .quick-refresh {
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 36px;
     height: 36px;
     flex-shrink: 0;
-
     border: 1px solid var(--border);
     border-radius: 9px;
-
     background: var(--primary-light);
     color: white;
-
     font-size: 23px;
 }
 
@@ -521,25 +387,17 @@ main {
     opacity: 0.45;
 }
 
-/* =========================================
-   RÜCKGÄNGIG
-========================================= */
-
 .undo-button {
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 38px;
     height: 38px;
     flex-shrink: 0;
-
     border: 1px solid var(--border);
     border-radius: 9px;
-
     background: var(--primary-light);
     color: white;
-
     font-size: 23px;
     font-weight: 700;
 }
@@ -552,14 +410,9 @@ main {
     opacity: 0.45;
 }
 
-/* =========================================
-   MANUELLE ERFASSUNG
-========================================= */
-
 .booking-form {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
-
     gap: 6px;
 }
 
@@ -567,22 +420,17 @@ main {
     width: 100%;
     min-width: 0;
     min-height: 44px;
-
     padding: 9px 10px;
-
     border: 1px solid var(--border);
     border-radius: 9px;
-
     background: var(--background);
     color: var(--text);
-
     font-size: 16px;
 }
 
 .booking-form .secondary-button {
     width: 44px;
     min-height: 44px;
-
     margin: 0;
     padding: 6px;
 }
@@ -592,25 +440,17 @@ main {
     min-height: 42px;
 }
 
-/* =========================================
-   BUCHUNGSHISTORIE
-========================================= */
-
 .booking-history {
     max-height: 156px;
-
     overflow-y: auto;
     overscroll-behavior: contain;
-
     scrollbar-width: thin;
 }
 
 .history-table {
     width: 100%;
-
     border-collapse: separate;
     border-spacing: 0;
-
     font-size: 12px;
     font-variant-numeric: tabular-nums;
 }
@@ -619,10 +459,8 @@ main {
 .history-table td {
     height: 31px;
     padding: 5px 4px;
-
     text-align: left;
     white-space: nowrap;
-
     border-bottom: 1px solid var(--border);
 }
 
@@ -630,10 +468,8 @@ main {
     position: sticky;
     top: 0;
     z-index: 1;
-
     background: var(--surface);
     color: var(--secondary);
-
     font-weight: 600;
 }
 
@@ -647,25 +483,14 @@ main {
     text-decoration: line-through;
 }
 
-/* =========================================
-   FUSSBEREICH
-========================================= */
-
 .app-footer {
     padding: 6px;
-
     color: var(--secondary);
-
     text-align: center;
     font-size: 10px;
 }
 
-/* =========================================
-   KLEINE IPHONES
-========================================= */
-
 @media (max-width: 400px) {
-
     main {
         padding: 5px;
     }
@@ -697,12 +522,7 @@ main {
     }
 }
 
-/* =========================================
-   SEHR KLEINE DISPLAYS
-========================================= */
-
 @media (max-width: 350px) {
-
     .quick-header h2 {
         font-size: 12px;
     }
@@ -724,31 +544,20 @@ main {
         padding: 7px 6px;
     }
 }
-/* =========================================
-   INVENTUR GLASS DESIGN V1
-   VISUELLER DESIGNTEST
-========================================= */
-
-/* Dunkles Glass-Design */
 
 @media (prefers-color-scheme: dark) {
-
     :root {
         --background: #080d15;
         --surface: rgba(30, 40, 56, 0.72);
-
         --primary: #111b2b;
         --primary-light: #285fa8;
-
         --text: #f4f7fc;
         --secondary: #a0aec1;
-
         --border: rgba(255, 255, 255, 0.10);
     }
 
     body {
-        background:
-            radial-gradient(
+        background: radial-gradient(
                 ellipse at 15% 10%,
                 rgba(39, 94, 167, 0.25),
                 transparent 45%
@@ -759,163 +568,103 @@ main {
                 transparent 50%
             ),
             #080d15;
-
         background-attachment: fixed;
     }
 }
 
-/* Glasartige Karten */
-
 .card {
     background: var(--surface);
-
     border: 1px solid var(--border);
-
     border-radius: 18px;
-
-    box-shadow:
-        0 8px 24px rgba(0, 0, 0, 0.12),
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12),
         inset 0 1px 0 rgba(255, 255, 255, 0.08);
-
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
 }
 
-/* Moderner Kopfbereich */
-
 .app-header {
-    background:
-        linear-gradient(
+    background: linear-gradient(
             135deg,
             #142c4b,
             #101a2b 70%
         );
-
-    box-shadow:
-        0 4px 18px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
 }
 
-/* Behälter-Schaltflächen */
-
 .quick-button:not(.quick-empty) {
-    background:
-        linear-gradient(
+    background: linear-gradient(
             160deg,
             #3575c2 0%,
             #245a9d 45%,
             #173a70 100%
         );
-
     border: 1px solid rgba(150, 195, 255, 0.25);
-
     border-radius: 12px;
-
-    box-shadow:
-        0 4px 10px rgba(0, 0, 0, 0.18),
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18),
         inset 0 1px 1px rgba(255, 255, 255, 0.22),
         inset 0 -2px 3px rgba(0, 0, 0, 0.12);
-
     color: #ffffff;
-
     font-weight: 700;
 }
 
-/* Schaltflächen beim Drücken */
-
 .quick-button:active:not(:disabled) {
     transform: scale(0.96);
-
-    box-shadow:
-        inset 0 3px 8px rgba(0, 0, 0, 0.3);
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.3);
 }
-
-/* Leere Behälterpositionen */
 
 .quick-button.quick-empty {
     background: rgba(120, 140, 165, 0.06);
-
     border: 1px solid var(--border);
-
     box-shadow: none;
-
     opacity: 0.65;
 }
-
-/* Hauptschaltflächen */
 
 .primary-button,
 .quick-refresh,
 .undo-button {
-    background:
-        linear-gradient(
+    background: linear-gradient(
             145deg,
             #3478c8,
             #20518d
         );
-
     border: 1px solid rgba(150, 195, 255, 0.2);
-
-    box-shadow:
-        0 4px 12px rgba(0, 0, 0, 0.14),
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14),
         inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
-
-/* Eingabefelder */
 
 .booking-form input,
 .area-form input,
 .edit-input {
     background: rgba(120, 140, 165, 0.08);
-
     border: 1px solid var(--border);
-
     border-radius: 11px;
-
     color: var(--text);
-
-    box-shadow:
-        inset 0 1px 3px rgba(0, 0, 0, 0.06);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
 }
-
-/* Fokus */
 
 .booking-form input:focus,
 .area-form input:focus,
 .edit-input:focus {
     outline: none;
-
     border-color: #4a94e8;
-
-    box-shadow:
-        0 0 0 3px rgba(60, 140, 240, 0.15);
+    box-shadow: 0 0 0 3px rgba(60, 140, 240, 0.15);
 }
-
-/* Historie */
 
 .history-table th {
     background: var(--surface);
 }
 
 .history-table td {
-    border-bottom:
-        1px solid rgba(150, 165, 190, 0.12);
+    border-bottom: 1px solid rgba(150, 165, 190, 0.12);
 }
-
-/* Dialoge */
 
 .edit-dialog {
     background: var(--surface);
-
     -webkit-backdrop-filter: blur(25px);
     backdrop-filter: blur(25px);
-
     border: 1px solid var(--border);
-
-    box-shadow:
-        0 20px 60px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
 }
-
-/* Animationen bei reduzierter Bewegung */
 
 @media (prefers-reduced-motion: reduce) {
     .quick-button,
@@ -923,22 +672,14 @@ main {
         transition: none;
     }
 }
-/* =========================================
-   IOS NAVIGATION
-========================================= */
 
 .capture-navigation-card {
     padding: 6px 8px;
     margin-bottom: 6px;
-
     border-radius: 16px;
-
     background: var(--surface);
-
-    box-shadow:
-        0 4px 18px rgba(0, 0, 0, 0.12),
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12),
         inset 0 1px 0 rgba(255, 255, 255, 0.10);
-
     -webkit-backdrop-filter: blur(20px);
     backdrop-filter: blur(20px);
 }
@@ -947,19 +688,15 @@ main {
     display: flex;
     align-items: center;
     gap: 8px;
-
     min-height: 40px;
 }
 
 .capture-navigation h2 {
     flex: 1;
     min-width: 0;
-
     margin: 0;
-
     font-size: 16px;
     font-weight: 700;
-
     letter-spacing: -0.3px;
 }
 
@@ -967,17 +704,13 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 38px;
     height: 38px;
     flex-shrink: 0;
-
     border: 1px solid var(--border);
     border-radius: 12px;
-
     background: rgba(130, 150, 180, 0.12);
     color: var(--text);
-
     font-size: 30px;
     font-weight: 300;
 }
@@ -989,31 +722,22 @@ main {
 .capture-navigation .undo-button {
     width: 38px;
     height: 38px;
-
     border-radius: 12px;
 }
 
 .capture-navigation select {
     max-width: 35%;
     min-width: 0;
-
     padding: 8px 5px;
-
     border: 1px solid var(--border);
     border-radius: 11px;
-
     background: rgba(130, 150, 180, 0.12);
     color: var(--text);
-
     font-size: 13px;
-
     text-overflow: ellipsis;
 }
 
-/* Kleine iPhones */
-
 @media (max-width: 400px) {
-
     .capture-navigation {
         gap: 5px;
     }
@@ -1033,9 +757,7 @@ main {
         font-size: 12px;
     }
 }
-/* =========================================
-   KOMPAKTE ERFASSUNGSOBERFLÄCHE
-========================================= */
+
 .capture-quick-panel,
 .capture-manual-panel,
 .capture-history-panel {
@@ -1044,227 +766,485 @@ main {
     border-radius: 14px;
     box-shadow: 0 3px 12px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.06);
 }
-.capture-quick-panel { padding-bottom: 10px; }
-.capture-quick-panel .quick-grid { margin-top: 7px; gap: 5px; }
-.capture-manual-panel h2 { margin-bottom: 6px; }
-.capture-manual-panel .booking-form { gap: 5px; }
-.capture-history-panel h2 { margin-bottom: 5px; }
-.capture-history-panel .booking-history { max-height: 150px; overflow-y: auto; }
+
+.capture-quick-panel {
+    padding-bottom: 10px;
+}
+
+.capture-quick-panel .quick-grid {
+    margin-top: 7px;
+    gap: 5px;
+}
+
+.capture-manual-panel h2 {
+    margin-bottom: 6px;
+}
+
+.capture-manual-panel .booking-form {
+    gap: 5px;
+}
+
+.capture-history-panel h2 {
+    margin-bottom: 5px;
+}
+
+.capture-history-panel .booking-history {
+    max-height: 150px;
+    overflow-y: auto;
+}
+
 @media (max-width: 400px) {
     .capture-quick-panel, .capture-manual-panel, .capture-history-panel {
-        padding: 7px; margin-bottom: 4px;
+        padding: 7px;
+        margin-bottom: 4px;
     }
 }
 
-/* iOS-Schiebeschalter */
-.quick-mode { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
-.quick-mode input[type="checkbox"] {
-    appearance: none; -webkit-appearance: none;
-    position: relative; width: 46px; height: 28px; flex-shrink: 0;
-    margin: 0; padding: 0; border: 1px solid rgba(255,255,255,.12);
-    border-radius: 999px; background: rgba(130,145,165,.35);
-    box-shadow: inset 0 2px 5px rgba(0,0,0,.15), 0 1px 2px rgba(0,0,0,.08);
-    cursor: pointer; transition: background .25s ease, border-color .25s ease;
+.quick-mode {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
 }
+
+.quick-mode input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    width: 46px;
+    height: 28px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 999px;
+    background: rgba(130,145,165,.35);
+    box-shadow: inset 0 2px 5px rgba(0,0,0,.15), 0 1px 2px rgba(0,0,0,.08);
+    cursor: pointer;
+    transition: background .25s ease, border-color .25s ease;
+}
+
 .quick-mode input[type="checkbox"]::before {
-    content: ""; position: absolute; width: 22px; height: 22px;
-    top: 2px; left: 2px; border-radius: 50%;
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    top: 2px;
+    left: 2px;
+    border-radius: 50%;
     background: linear-gradient(145deg,#fff,#e8edf5);
     box-shadow: 0 2px 5px rgba(0,0,0,.25), inset 0 1px 1px rgba(255,255,255,.9);
     transition: transform .25s ease;
 }
+
 .quick-mode input[type="checkbox"]:checked {
     background: linear-gradient(135deg,#3987e4,#215eae);
     border-color: rgba(120,180,255,.45);
     box-shadow: 0 0 12px rgba(45,125,230,.25), inset 0 1px 2px rgba(255,255,255,.15);
 }
-.quick-mode input[type="checkbox"]:checked::before { transform: translateX(18px); }
-.quick-mode input[type="checkbox"]:focus-visible { outline: 2px solid #5da7ff; outline-offset: 3px; }
-.quick-mode input[type="checkbox"]:disabled { opacity: .5; cursor: default; }
-@media (prefers-reduced-motion: reduce) {
-    .quick-mode input[type="checkbox"], .quick-mode input[type="checkbox"]::before { transition: none; }
+
+.quick-mode input[type="checkbox"]:checked::before {
+    transform: translateX(18px);
 }
 
-/* Untere Navigation */
+.quick-mode input[type="checkbox"]:focus-visible {
+    outline: 2px solid #5da7ff;
+    outline-offset: 3px;
+}
+
+.quick-mode input[type="checkbox"]:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .quick-mode input[type="checkbox"], .quick-mode input[type="checkbox"]::before {
+        transition: none;
+    }
+}
+
 .bottom-navigation {
-    position: sticky; bottom: 12px; z-index: 100;
-    display: grid; grid-template-columns: repeat(3,1fr);
-    width: min(100%,420px); min-height: 64px; margin: 12px auto 0; padding: 6px;
-    border: 1px solid rgba(180,200,230,.18); border-radius: 22px;
+    position: sticky;
+    bottom: 12px;
+    z-index: 100;
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    width: min(100%,420px);
+    min-height: 64px;
+    margin: 12px auto 0;
+    padding: 6px;
+    border: 1px solid rgba(180,200,230,.18);
+    border-radius: 22px;
     background: rgba(28,38,54,.88);
-    -webkit-backdrop-filter: blur(25px); backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    backdrop-filter: blur(25px);
     box-shadow: 0 12px 35px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.10);
 }
+
 .bottom-tab {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 3px; min-width: 0; min-height: 52px; padding: 5px;
-    border: none; border-radius: 17px; background: transparent;
-    color: #aab8cc; font-size: 11px; font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 5px;
+    border: none;
+    border-radius: 17px;
+    background: transparent;
+    color: #aab8cc;
+    font-size: 11px;
+    font-weight: 600;
     transition: background .2s ease, color .2s ease;
 }
-.bottom-tab .tab-icon { font-size: 24px; line-height: 1; }
+
+.bottom-tab .tab-icon {
+    font-size: 24px;
+    line-height: 1;
+}
+
 .bottom-tab.active {
     background: linear-gradient(145deg,rgba(55,125,215,.38),rgba(35,80,155,.25));
-    color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
 }
-.bottom-tab:disabled { opacity: .35; cursor: default; }
-.capture-history-panel.history-fullscreen { min-height: 55dvh; }
-.history-fullscreen .booking-history { max-height: 65dvh; }
+
+.bottom-tab:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+.capture-history-panel.history-fullscreen {
+    min-height: 55dvh;
+}
+
+.history-fullscreen .booking-history {
+    max-height: 65dvh;
+}
+
 @media (prefers-color-scheme: light) {
-    .bottom-navigation { background: rgba(245,248,253,.88); border-color: rgba(90,120,160,.18); }
-    .bottom-tab { color: #65758a; }
-    .bottom-tab.active { color: #185aab; background: rgba(55,125,215,.13); }
+    .bottom-navigation {
+        background: rgba(245,248,253,.88);
+        border-color: rgba(90,120,160,.18);
+    }
+
+    .bottom-tab {
+        color: #65758a;
+    }
+
+    .bottom-tab.active {
+        color: #185aab;
+        background: rgba(55,125,215,.13);
+    }
 }
+
 @media (max-width: 400px) {
-    .bottom-navigation { bottom: 8px; min-height: 60px; border-radius: 20px; }
-    .bottom-tab { min-height: 48px; font-size: 10px; }
-    .bottom-tab .tab-icon { font-size: 22px; }
+    .bottom-navigation {
+        bottom: 8px;
+        min-height: 60px;
+        border-radius: 20px;
+    }
+
+    .bottom-tab {
+        min-height: 48px;
+        font-size: 10px;
+    }
+
+    .bottom-tab .tab-icon {
+        font-size: 22px;
+    }
 }
-main.capture-screen { padding: 6px; padding-bottom: calc(90px + env(safe-area-inset-bottom,0px)); }
+
+main.capture-screen {
+    padding: 6px;
+    padding-bottom: calc(90px + env(safe-area-inset-bottom,0px));
+}
+
 .capture-screen .bottom-navigation {
-    position: fixed; bottom: calc(10px + env(safe-area-inset-bottom,0px));
-    left: 50%; transform: translateX(-50%); width: calc(100% - 24px);
-    max-width: 420px; margin: 0; z-index: 1000; border-radius: 24px;
+    position: fixed;
+    bottom: calc(10px + env(safe-area-inset-bottom,0px));
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+    max-width: 420px;
+    margin: 0;
+    z-index: 1000;
+    border-radius: 24px;
     box-shadow: 0 16px 40px rgba(0,0,0,.3), 0 2px 8px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.12);
 }
-.capture-screen .booking-history { max-height: 155px; overflow-y: auto; overscroll-behavior: contain; }
-.capture-screen .history-table th, .capture-screen .history-table td { height: 31px; padding: 5px 4px; }
-@media (max-width: 375px) {
-    .capture-screen .bottom-navigation { width: calc(100% - 16px); bottom: calc(6px + env(safe-area-inset-bottom,0px)); }
-    main.capture-screen { padding: 4px; padding-bottom: calc(82px + env(safe-area-inset-bottom,0px)); }
+
+.capture-screen .booking-history {
+    max-height: 155px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
-/* Dynamische Behälter-Schnellauswahl */
-.capture-quick-panel .quick-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
-.capture-quick-panel .quick-button { height: 50px; min-height: 50px; }
-@media (max-height: 779px) { .capture-quick-panel .quick-button:nth-child(n+10) { display: none; } }
-@media (max-height: 699px) { .capture-quick-panel .quick-button:nth-child(n+7) { display: none; } }
+.capture-screen .history-table th, .capture-screen .history-table td {
+    height: 31px;
+    padding: 5px 4px;
+}
 
-/* Mengen-Schnellauswahl */
+@media (max-width: 375px) {
+    .capture-screen .bottom-navigation {
+        width: calc(100% - 16px);
+        bottom: calc(6px + env(safe-area-inset-bottom,0px));
+    }
+
+    main.capture-screen {
+        padding: 4px;
+        padding-bottom: calc(82px + env(safe-area-inset-bottom,0px));
+    }
+}
+
+.capture-quick-panel .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 6px;
+}
+
+.capture-quick-panel .quick-button {
+    height: 50px;
+    min-height: 50px;
+}
+
+@media (max-height: 779px) {
+    .capture-quick-panel .quick-button:nth-child(n/**/+10) {
+        display: none;
+    }
+}
+
+@media (max-height: 699px) {
+    .capture-quick-panel .quick-button:nth-child(n/**/+7) {
+        display: none;
+    }
+}
+
 .capture-quantity-panel {
-    display: grid; grid-template-columns: 42px minmax(0,1fr); gap: 6px;
-    margin-bottom: 6px; padding: 6px; border: 1px solid var(--border);
-    border-radius: 14px; background: var(--surface);
-    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    display: grid;
+    grid-template-columns: 42px minmax(0,1fr);
+    gap: 6px;
+    margin-bottom: 6px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
     transition: border-color .2s ease, background .2s ease;
 }
-.capture-quantity-panel[hidden] { display: none !important; }
-.quantity-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; }
-.quantity-button {
-    min-width: 0; min-height: 42px; padding: 6px 2px;
-    border: 1px solid var(--border); border-radius: 9px;
-    background: rgba(130,145,165,.14); color: var(--text);
-    font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
-    box-shadow: none; transition: background .15s ease, transform .1s ease;
+
+.capture-quantity-panel[hidden] {
+    display: none !important;
 }
+
+.quantity-grid {
+    display: grid;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    gap: 5px;
+}
+
+.quantity-button {
+    min-width: 0;
+    min-height: 42px;
+    padding: 6px 2px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: rgba(130,145,165,.14);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    box-shadow: none;
+    transition: background .15s ease, transform .1s ease;
+}
+
 .quantity-button.selected {
-    background: linear-gradient(145deg,#1685ff,#004ab8); color: #fff;
-    border: 2px solid #78c4ff; font-weight: 800;
+    background: linear-gradient(145deg,#1685ff,#004ab8);
+    color: #fff;
+    border: 2px solid #78c4ff;
+    font-weight: 800;
     box-shadow: 0 0 0 2px rgba(0,105,255,.2), 0 4px 14px rgba(0,100,230,.35), inset 0 1px 0 rgba(255,255,255,.35);
 }
+
 .quantity-minus {
-    min-width: 0; min-height: 100%; border: 1px solid var(--border);
-    border-radius: 10px; background: rgba(130,145,165,.18);
-    color: var(--text); font-size: 27px; font-weight: 800;
+    min-width: 0;
+    min-height: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(130,145,165,.18);
+    color: var(--text);
+    font-size: 27px;
+    font-weight: 800;
     transition: background .2s ease, box-shadow .2s ease;
 }
+
 .capture-quantity-panel:has(.quantity-minus.active) {
     border: 2px solid #ff354e;
     background: linear-gradient(135deg,rgba(255,40,65,.2),rgba(255,40,65,.07));
     box-shadow: 0 0 0 2px rgba(255,35,65,.1), 0 0 22px rgba(255,35,65,.15);
 }
+
 .quantity-minus.active {
-    background: linear-gradient(145deg,#ff354e,#b50024); color: #fff;
-    border: 2px solid #ff9aa7; box-shadow: 0 0 18px rgba(255,30,60,.5);
+    background: linear-gradient(145deg,#ff354e,#b50024);
+    color: #fff;
+    border: 2px solid #ff9aa7;
+    box-shadow: 0 0 18px rgba(255,30,60,.5);
 }
+
 .capture-quantity-panel:has(.quantity-minus.active) .quantity-button.selected {
-    background: linear-gradient(145deg,#ff354e,#a90021); color: #fff;
+    background: linear-gradient(145deg,#ff354e,#a90021);
+    color: #fff;
     border: 2px solid #ff9aa7;
     box-shadow: 0 0 0 2px rgba(255,35,65,.2), 0 4px 14px rgba(200,0,40,.4);
 }
+
 .capture-quantity-panel:has(.quantity-minus.active) .quantity-button:not(.selected) {
-    color: var(--danger); border-color: rgba(230,60,80,.4);
-}
-.quantity-button:active { transform: scale(.95); }
-@media (max-width: 375px) {
-    .capture-quantity-panel { grid-template-columns: 36px minmax(0,1fr); gap: 4px; padding: 4px; }
-    .quantity-grid { gap: 3px; }
-    .quantity-button { min-height: 40px; padding: 4px 1px; font-size: 13px; }
-    .quantity-minus { font-size: 23px; }
+    color: var(--danger);
+    border-color: rgba(230,60,80,.4);
 }
 
-/* Buchungsbestätigung und Sperrzeit */
+.quantity-button:active {
+    transform: scale(.95);
+}
+
+@media (max-width: 375px) {
+    .capture-quantity-panel {
+        grid-template-columns: 36px minmax(0,1fr);
+        gap: 4px;
+        padding: 4px;
+    }
+
+    .quantity-grid {
+        gap: 3px;
+    }
+
+    .quantity-button {
+        min-height: 40px;
+        padding: 4px 1px;
+        font-size: 13px;
+    }
+
+    .quantity-minus {
+        font-size: 23px;
+    }
+}
+
 .quick-button.booking-success {
     background: linear-gradient(145deg,#30d98a,#087d4c) !important;
-    color: #fff; border: 2px solid #8affc0;
+    color: #fff;
+    border: 2px solid #8affc0;
     box-shadow: 0 0 18px rgba(20,210,120,.55);
 }
+
 .quick-button.booking-error {
     background: linear-gradient(145deg,#ff5268,#b50024) !important;
-    color: #fff; border: 2px solid #ff9aa7;
+    color: #fff;
+    border: 2px solid #ff9aa7;
     box-shadow: 0 0 18px rgba(255,30,60,.45);
 }
-.quick-grid.quick-locked .quick-button:not(.quick-empty) { opacity: .45; filter: brightness(.65); }
-.quick-grid.quick-locked { cursor: wait; }
-.quick-grid.quick-locked .quick-button { transition: opacity .1s ease, filter .1s ease; }
 
-/* Einstellungen */
-.settings-dialog { width: min(92%,420px); }
-.settings-label { display: block; margin-top: 18px; font-size: 15px; font-weight: 600; }
+.quick-grid.quick-locked .quick-button:not(.quick-empty) {
+    opacity: .45;
+    filter: brightness(.65);
+}
+
+.quick-grid.quick-locked {
+    cursor: wait;
+}
+
+.quick-grid.quick-locked .quick-button {
+    transition: opacity .1s ease, filter .1s ease;
+}
+
+.settings-dialog {
+    width: min(92%,420px);
+}
+
+.settings-label {
+    display: block;
+    margin-top: 18px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
 .settings-value {
-    display: block; margin: 12px 0; color: var(--primary-light);
-    font-size: 26px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums;
+    display: block;
+    margin: 12px 0;
+    color: var(--primary-light);
+    font-size: 26px;
+    font-weight: 800;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
 }
+
 .settings-slider {
-    width: 100%; height: 8px; margin: 12px 0 20px;
-    appearance: none; -webkit-appearance: none; border-radius: 999px;
-    background: rgba(130,145,165,.3); accent-color: #1685ff; cursor: pointer;
+    width: 100%;
+    height: 8px;
+    margin: 12px 0 20px;
+    appearance: none;
+    -webkit-appearance: none;
+    border-radius: 999px;
+    background: rgba(130,145,165,.3);
+    accent-color: #1685ff;
+    cursor: pointer;
 }
+
 .settings-slider::-webkit-slider-thumb {
-    appearance: none; -webkit-appearance: none; width: 26px; height: 26px;
-    border: 3px solid #fff; border-radius: 50%; background: #1685ff;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 26px;
+    height: 26px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #1685ff;
     box-shadow: 0 2px 8px rgba(0,0,0,.25);
 }
-.settings-hint { margin: 8px 0 20px; color: var(--secondary); font-size: 13px; line-height: 1.5; }
 
-/* Manuelle Buchung: Erfolg und Fehler */
+.settings-hint {
+    margin: 8px 0 20px;
+    color: var(--secondary);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
 .booking-form .primary-button.booking-success,
 .booking-form .primary-button.booking-success:disabled {
     background: linear-gradient(145deg,#00e676,#008f4c) !important;
-    color: #fff !important; border: 2px solid #a5ffd0 !important;
+    color: #fff !important;
+    border: 2px solid #a5ffd0 !important;
     opacity: 1 !important;
     box-shadow: 0 0 0 3px rgba(0,200,83,.25), 0 0 22px rgba(0,200,83,.65) !important;
 }
+
 .booking-form .primary-button.booking-error,
 .booking-form .primary-button.booking-error:disabled {
     background: linear-gradient(145deg,#ff1744,#b50024) !important;
-    color: #fff !important; border: 2px solid #ff9eae !important;
+    color: #fff !important;
+    border: 2px solid #ff9eae !important;
     opacity: 1 !important;
     box-shadow: 0 0 0 3px rgba(255,23,68,.25), 0 0 22px rgba(255,23,68,.65) !important;
 }
-.booking-form .primary-button { transition: background .2s ease, box-shadow .2s ease, border-color .2s ease; }
-/* =========================================
-   KOMPAKTE UNTERE IOS-NAVIGATION
-========================================= */
+
+.booking-form .primary-button {
+    transition: background .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
 
 .capture-screen .bottom-navigation {
     min-height: 48px;
     padding: 4px;
-
     bottom: calc(
         6px + env(safe-area-inset-bottom, 0px)
     );
-
     border-radius: 18px;
 }
 
 .capture-screen .bottom-tab {
     min-height: 40px;
     padding: 3px 5px;
-
     gap: 2px;
     border-radius: 14px;
-
     font-size: 10px;
 }
 
@@ -1272,16 +1252,11 @@ main.capture-screen { padding: 6px; padding-bottom: calc(90px + env(safe-area-in
     font-size: 19px;
 }
 
-/* Platz unterhalb der Erfassungsmaske */
-
 main.capture-screen {
     padding-bottom: calc(
         68px + env(safe-area-inset-bottom, 0px)
     );
 }
-/* =========================================
-   ZUSAMMENGEFÜHRTE IOS-NAVIGATION
-========================================= */
 
 .app-header[hidden] {
     display: none !important;
@@ -1311,7 +1286,6 @@ main.capture-screen {
     height: 38px;
     min-width: 38px;
     min-height: 38px;
-
     padding: 0;
     color: var(--text);
     font-size: 22px;
@@ -1323,7 +1297,6 @@ main.capture-screen {
 }
 
 @media (max-width: 375px) {
-
     .capture-navigation {
         gap: 4px;
     }
@@ -1337,12 +1310,6 @@ main.capture-screen {
         min-width: 34px;
     }
 }
-/* =========================================
-   INVENTUR PWA
-   FESTES IOS BILDSCHIRMLAYOUT V1
-========================================= */
-
-/* Gesamtes Scrollen während der Erfassung sperren */
 
 html:has(body.capture-active),
 body.capture-active {
@@ -1351,56 +1318,34 @@ body.capture-active {
     overscroll-behavior: none;
 }
 
-/* App auf Bildschirmhöhe begrenzen */
-
 body.capture-active .app {
     height: 100dvh;
     min-height: 0;
     overflow: hidden;
 }
 
-/* =========================================
-   ERFASSUNGSMASKE
-========================================= */
-
 main.capture-screen {
     display: grid;
-
     grid-template-columns: minmax(0, 1fr);
-
-    grid-template-rows:
-        auto
+    grid-template-rows: auto
         auto
         auto
         auto
         minmax(0, 1fr);
-
     gap: 5px;
-
     height: 100dvh;
     min-height: 0;
-
-    padding:
-        5px
+    padding: 5px
         6px
         calc(62px + env(safe-area-inset-bottom, 0px));
-
     overflow: hidden;
 }
-
-/* =========================================
-   OBERE NAVIGATION
-========================================= */
 
 .capture-screen .capture-navigation-card {
     min-height: 0;
     margin: 0;
     padding: 5px 8px;
 }
-
-/* =========================================
-   BEHÄLTER-SCHNELLAUSWAHL
-========================================= */
 
 .capture-screen .capture-quick-panel {
     min-height: 0;
@@ -1418,10 +1363,6 @@ main.capture-screen {
     min-height: 50px;
 }
 
-/* =========================================
-   MENGEN-SCHNELLAUSWAHL
-========================================= */
-
 .capture-screen .capture-quantity-panel {
     margin: 0;
     padding: 5px;
@@ -1434,10 +1375,6 @@ main.capture-screen {
 .capture-screen .quantity-button {
     min-height: 38px;
 }
-
-/* =========================================
-   MANUELLE ERFASSUNG
-========================================= */
 
 .capture-screen .capture-manual-panel {
     margin: 0;
@@ -1452,17 +1389,11 @@ main.capture-screen {
     gap: 5px;
 }
 
-/* =========================================
-   BUCHUNGSHISTORIE
-========================================= */
-
 .capture-screen .capture-history-panel {
     display: flex;
     flex-direction: column;
-
     min-height: 0;
     overflow: hidden;
-
     margin: 0;
     padding: 7px;
 }
@@ -1474,17 +1405,12 @@ main.capture-screen {
 
 .capture-screen .booking-history {
     flex: 1;
-
     min-height: 0;
     max-height: 155px;
-
     overflow-y: auto;
     overflow-x: hidden;
-
     overscroll-behavior: contain;
 }
-
-/* Fixierte Tabellenüberschriften */
 
 .capture-screen .history-table th {
     position: sticky;
@@ -1492,27 +1418,17 @@ main.capture-screen {
     z-index: 2;
 }
 
-/* =========================================
-   UNTERE NAVIGATION
-========================================= */
-
 .capture-screen .bottom-navigation {
     position: fixed;
-
     bottom: calc(
         5px + env(safe-area-inset-bottom, 0px)
     );
-
     left: 50%;
     transform: translateX(-50%);
-
     width: min(calc(100% - 20px), 420px);
-
     min-height: 46px;
     padding: 3px;
-
     margin: 0;
-
     z-index: 1000;
 }
 
@@ -1525,21 +1441,12 @@ main.capture-screen {
     font-size: 19px;
 }
 
-/* =========================================
-   AUSGEBLENDETE ELEMENTE
-========================================= */
-
 .capture-screen [hidden] {
     display: none !important;
 }
 
-/* =========================================
-   HISTORIE IM VOLLBILD
-========================================= */
-
 .capture-screen .capture-history-panel.history-fullscreen {
     grid-row: 2 / -1;
-
     min-height: 0;
 }
 
@@ -1549,12 +1456,7 @@ main.capture-screen {
     max-height: none;
 }
 
-/* =========================================
-   KLEINE IPHONES
-========================================= */
-
 @media (max-height: 700px) {
-
     main.capture-screen {
         gap: 3px;
         padding-top: 3px;
@@ -1576,20 +1478,14 @@ main.capture-screen {
     }
 }
 
-/* =========================================
-   TASTATUR UND SEHR KLEINE DISPLAYS
-========================================= */
-
 @media (max-height: 450px) {
-
     .capture-screen .capture-quick-panel,
     .capture-screen .capture-quantity-panel {
         display: none;
     }
 
     main.capture-screen {
-        grid-template-rows:
-            auto
+        grid-template-rows: auto
             auto
             minmax(0, 1fr);
     }
@@ -1600,7 +1496,7 @@ main.capture-screen {
         display: flex;
     }
 }
-/* Schritt 44.1: Bestandsauswertung */
+
 .capture-screen .capture-evaluation-panel {
     grid-row: 2 / -1;
     display: flex;
@@ -1609,76 +1505,78 @@ main.capture-screen {
     overflow: hidden;
     margin: 0;
 }
-.capture-screen .capture-evaluation-panel[hidden] { display: none !important; }
+
+.capture-screen .capture-evaluation-panel[hidden] {
+    display: none !important;
+}
+
 .capture-screen .evaluation-summary {
     flex-shrink: 0;
     margin: 0 0 10px;
     font-size: 13px;
     color: var(--secondary);
 }
+
 .capture-screen .evaluation-content {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
 }
-.capture-screen .evaluation-table th { position: sticky; top: 0; z-index: 1; }
+
+.capture-screen .evaluation-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
 .capture-screen .evaluation-table td:last-child,
-.capture-screen .evaluation-table th:last-child { text-align: right; }
-/* =========================================
-   AUSWERTUNG: FILTER
-========================================= */
+.capture-screen .evaluation-table th:last-child {
+    text-align: right;
+}
 
 .evaluation-filters {
-    disp*ay: grid;
-    grid-template-column*: 1fr 1fr;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
-
-    marg*n-bottom: 10px;
+    margin-bottom: 10px;
 }
 
-.evaluation-fil*ers select,
-.evaluation-filters in*ut {
+.evaluation-filters select,
+.evaluation-filters input {
     width: 100%;
-    min-widt*: 0;
+    min-width: 0;
     min-height: 42px;
-
-    pa*ding: 8px 10px;
-
-    border: 1px s*lid var(--border);
-    border-radi*s: 10px;
-
-    background: var(--ba*kground);
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--background);
     color: var(--text);
-*    font-size: 14px;
+    font-size: 14px;
 }
 
-.evaluatio*-filters input:focus,
-.evaluation-*ilters select:focus {
-    outline:*2px solid var(--primary-light);
-  * outline-offset: 2px;
+.evaluation-filters input:focus,
+.evaluation-filters select:focus {
+    outline: 2px solid var(--primary-light);
+    outline-offset: 2px;
 }
 
-@media (m*x-width: 375px) {
-
-    .evaluation*filters {
+@media (max-width: 375px) {
+    .evaluation-filters {
         gap: 5px;
     }
-*    .evaluation-filters select,
-  * .evaluation-filters input {
-     *  padding: 7px 6px;
-        font-s*ze: 12px;
+
+    .evaluation-filters select,
+    .evaluation-filters input {
+        padding: 7px 6px;
+        font-size: 12px;
     }
 }
-/* =========================================
-   EXPORT-SCHALTFLÄCHEN NEBENEINANDER
-========================================= */
 
 .export-buttons {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-
     margin-bottom: 10px;
 }
 
@@ -1686,25 +1584,25 @@ main.capture-screen {
     width: 100%;
     min-width: 0;
     min-height: 42px;
-
     margin: 0 !important;
     padding: 8px 6px;
-
     font-size: 13px;
     border-radius: 10px;
 }
-/* Schritt 46.1: Exportumfang */
+
 .export-dialog {
     width: min(92%, 400px);
     max-height: 85dvh;
     overflow-y: auto;
 }
+
 .export-scope-label {
     display: block;
     margin: 12px 0 8px;
     font-size: 14px;
     font-weight: 600;
 }
+
 .export-scope-select {
     display: block;
     width: 100%;
@@ -1716,65 +1614,52 @@ main.capture-screen {
     color: var(--text);
     font-size: 16px;
 }
-.export-dialog .settings-hint { margin: 12px 0 18px; }
-.export-dialog .secondary-button { margin-top: 10px; }
-/* =========================================
-   INVENTUR PWA
-   UPDATE-DIALOG
-========================================= */
+
+.export-dialog .settings-hint {
+    margin: 12px 0 18px;
+}
+
+.export-dialog .secondary-button {
+    margin-top: 10px;
+}
 
 .update-dialog {
     width: min(92%, 390px);
-
     padding: 22px;
-
     border-radius: 20px;
-
     background: var(--surface);
     color: var(--text);
-
     border: 1px solid var(--border);
-
-    box-shadow:
-        0 20px 55px rgba(0, 0, 0, 0.30),
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.30),
         inset 0 1px 0 rgba(255, 255, 255, 0.10);
-
     -webkit-backdrop-filter: blur(25px);
     backdrop-filter: blur(25px);
 }
 
 .update-dialog::backdrop {
     background: rgba(0, 0, 0, 0.65);
-
     -webkit-backdrop-filter: blur(5px);
     backdrop-filter: blur(5px);
 }
 
 .update-dialog h2 {
     margin: 0 0 12px;
-
     font-size: 21px;
     font-weight: 700;
 }
 
 .update-dialog p {
     margin: 0 0 14px;
-
     font-size: 14px;
     line-height: 1.5;
-
     color: var(--text);
 }
 
 .update-dialog .update-hint {
     padding: 12px;
-
     border-radius: 12px;
-
     background: rgba(60, 130, 220, 0.10);
-
     color: var(--secondary);
-
     font-size: 13px;
 }
 
@@ -1790,56 +1675,288 @@ main.capture-screen {
 .update-dialog button:disabled {
     opacity: 0.55;
 }
-/* =========================================
-   IPHONE TOUCH-OPTIMIERUNG V2
-   ZOOM IN DER ERFASSUNG VERHINDERN
-========================================= */
-
-/* Erfassungsoberfläche */
 
 main.capture-screen {
     touch-action: none;
 }
 
-/* Behälter-Schnellauswahl */
-
 .capture-screen .quick-grid,
 .capture-screen .quick-button {
     touch-action: none;
-
     -webkit-user-select: none;
     user-select: none;
-
     -webkit-tap-highlight-color: transparent;
 }
-
-/* Mengen-Schnellauswahl */
 
 .capture-screen .capture-quantity-panel,
 .capture-screen .quantity-grid,
 .capture-screen .quantity-button,
 .capture-screen .quantity-minus {
     touch-action: none;
-
     -webkit-user-select: none;
     user-select: none;
-
     -webkit-tap-highlight-color: transparent;
 }
-
-/* Eingabefelder bleiben bedienbar */
 
 .capture-screen input,
 .capture-screen select {
     touch-action: manipulation;
-
     -webkit-user-select: text;
     user-select: text;
 }
 
-/* Historie weiterhin scrollbar */
-
 .capture-screen .booking-history,
 .capture-screen .evaluation-content {
     touch-action: pan-y;
+}
+
+.inventory-status-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-height: 38px;
+    margin-top: 12px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter .15s ease, transform .1s ease;
+}
+
+.inventory-status-button.status-close {
+    background: rgba(200, 45, 60, .09);
+    border: 1px solid rgba(200, 45, 60, .35);
+    color: var(--danger);
+    box-shadow: none;
+}
+
+.inventory-status-button.status-reopen {
+    background: rgba(50, 125, 210, .12);
+    border: 1px solid rgba(60, 135, 220, .4);
+    color: var(--text);
+    box-shadow: none;
+}
+
+.inventory-status-button:active {
+    transform: scale(.98);
+}
+
+.inventory-status-button:disabled {
+    opacity: .5;
+}
+
+.completed-inventories-list .inventory-entry {
+    margin-bottom: 7px;
+}
+
+.inventory-rename-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-height: 38px;
+    margin-top: 12px;
+    margin-right: 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(100, 140, 190, .12);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.inventory-rename-button:active {
+    transform: scale(.98);
+}
+
+.inventory-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-height: 38px;
+    margin-top: 12px;
+    margin-left: 8px;
+    padding: 8px 14px;
+    border: 1px solid rgba(210, 55, 70, .45);
+    border-radius: 10px;
+    background: rgba(210, 55, 70, .10);
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.inventory-delete-button:active {
+    transform: scale(.98);
+}
+
+.inventory-delete-dialog label,
+.inventory-delete-dialog strong {
+    display: block;
+    margin: 8px 0;
+}
+
+.inventory-delete-dialog .danger-button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+.settings-dialog {
+    width: min(92%, 400px);
+    max-height: 85dvh;
+    padding: 16px;
+    border-radius: 20px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.settings-dialog > h2 {
+    margin: 0 0 14px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.settings-dialog .settings-group {
+    margin: 0 0 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: rgba(130, 145, 165, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.settings-dialog .settings-group h3 {
+    margin: 0 0 10px;
+    color: var(--secondary);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+.settings-dialog .settings-item {
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.settings-dialog .settings-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.settings-dialog .settings-item-header label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.settings-dialog .settings-value {
+    margin: 0;
+    color: #3988e8;
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.settings-dialog input.settings-slider {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 8px;
+    margin: 18px 0 15px;
+    padding: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(130, 145, 165, 0.35);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
+    opacity: 1;
+    cursor: pointer;
+}
+
+.settings-dialog input.settings-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    z-index: 3;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    background: #1685ff;
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.35),
+        0 0 0 1px rgba(20, 100, 220, 0.25);
+    opacity: 1;
+    cursor: grab;
+}
+
+.settings-dialog input.settings-slider:active::-webkit-slider-thumb {
+    cursor: grabbing;
+}
+
+.settings-dialog input.settings-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    background: #1685ff;
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.35);
+}
+
+.settings-dialog .settings-hint {
+    margin: 6px 0 0;
+    color: var(--secondary);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.settings-dialog .settings-group .secondary-button {
+    display: block;
+    width: 100%;
+    min-height: 40px;
+    margin: 8px 0 0;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(100, 145, 205, 0.12);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: none;
+}
+
+.settings-dialog .settings-group .secondary-button:active {
+    transform: scale(0.98);
+}
+
+.settings-dialog input[type="file"][hidden] {
+    display: none !important;
+}
+
+.settings-dialog > .primary-button {
+    width: 100%;
+    min-height: 42px;
+    margin: 2px 0 0;
+    border-radius: 11px;
+}
+
+@media (max-width: 375px) {
+    .settings-dialog {
+        padding: 12px;
+    }
+
+    .settings-dialog .settings-group {
+        padding: 10px;
+        margin-bottom: 10px;
+    }
 }

@@ -42,30 +42,57 @@ async function inventurenAnzeigen() {
         const inventuren = await inventurenLaden();
         const aktive = inventuren.filter(i => i.status === "Aktiv")
             .sort((a, b) => new Date(b.bearbeitetAm) - new Date(a.bearbeitetAm));
-        activeInventories.replaceChildren();
-        if (!aktive.length) {
-            const leer = document.createElement("div");
-            leer.className = "empty-state";
-            leer.textContent = "Noch keine Inventuren vorhanden.";
-            activeInventories.appendChild(leer);
-            return;
+        const abgeschlossene = inventuren.filter(i => i.status === "Abgeschlossen")
+            .sort((a, b) => new Date(b.bearbeitetAm) - new Date(a.bearbeitetAm));
+
+        // Bereits vorhandene Karten der Startseite verwenden.
+        const karten = [...document.querySelectorAll(".card")];
+        const abgeschlossenKarte = karten.find(karte =>
+            [...karte.querySelectorAll("h2")].some(h => h.textContent.trim() === "Abgeschlossene Inventuren")
+        );
+        const archivKarte = karten.find(karte =>
+            [...karte.querySelectorAll("h2")].some(h => h.textContent.trim() === "Archivierte Inventuren")
+        );
+        if (archivKarte) archivKarte.remove();
+
+        function listeFuellen(container, daten, leerText) {
+            container.replaceChildren();
+            if (!daten.length) {
+                const leer = document.createElement("div");
+                leer.className = "empty-state";
+                leer.textContent = leerText;
+                container.appendChild(leer);
+                return;
+            }
+            for (const inventur of daten) {
+                const eintrag = document.createElement("button");
+                eintrag.type = "button";
+                eintrag.className = "inventory-entry";
+                const info = document.createElement("div");
+                const name = document.createElement("strong");
+                name.textContent = inventur.name;
+                const datum = document.createElement("small");
+                datum.textContent = (inventur.status === "Abgeschlossen" ? "Abgeschlossen · " : "") +
+                    "Letzte Bearbeitung: " + new Date(inventur.bearbeitetAm).toLocaleString("de-DE");
+                info.append(name, datum);
+                const pfeil = document.createElement("span");
+                pfeil.className = "entry-arrow";
+                pfeil.textContent = "›";
+                eintrag.append(info, pfeil);
+                eintrag.addEventListener("click", () => bereichsverwaltungOeffnen(inventur.id));
+                container.appendChild(eintrag);
+            }
         }
-        for (const inventur of aktive) {
-            const eintrag = document.createElement("button");
-            eintrag.type = "button";
-            eintrag.className = "inventory-entry";
-            const info = document.createElement("div");
-            const name = document.createElement("strong");
-            name.textContent = inventur.name;
-            const datum = document.createElement("small");
-            datum.textContent = "Letzte Bearbeitung: " + new Date(inventur.bearbeitetAm).toLocaleString("de-DE");
-            info.append(name, datum);
-            const pfeil = document.createElement("span");
-            pfeil.className = "entry-arrow";
-            pfeil.textContent = "›";
-            eintrag.append(info, pfeil);
-            eintrag.addEventListener("click", () => bereichsverwaltungOeffnen(inventur.id));
-            activeInventories.appendChild(eintrag);
+
+        listeFuellen(activeInventories, aktive, "Keine aktiven Inventuren.");
+        if (abgeschlossenKarte) {
+            const ueberschrift = [...abgeschlossenKarte.querySelectorAll("h2")]
+                .find(h => h.textContent.trim() === "Abgeschlossene Inventuren");
+            // Vorhandenen Platzhalter durch eine eigene Liste ersetzen.
+            const liste = document.createElement("div");
+            liste.className = "completed-inventories-list";
+            abgeschlossenKarte.replaceChildren(ueberschrift, liste);
+            listeFuellen(liste, abgeschlossene, "Keine abgeschlossenen Inventuren.");
         }
     } catch (error) {
         console.error(error);
@@ -203,6 +230,82 @@ settingsButton.addEventListener("click", () => {
     );
 
     // ======================================
+    // GRUPPE: DATENSICHERUNG
+    // ======================================
+    const backupGruppe = document.createElement("section");
+    backupGruppe.className = "settings-group";
+    const backupTitel = document.createElement("h3");
+    backupTitel.textContent = "Datensicherung";
+    const backupInfo = document.createElement("p");
+    backupInfo.className = "settings-hint";
+    backupInfo.textContent = "Sichert alle Inventuren, Bereiche, Buchungen und Schnellauswahl-Daten als JSON-Datei.";
+    const sichern = document.createElement("button");
+    sichern.type = "button";
+    sichern.className = "secondary-button";
+    sichern.textContent = "Backup erstellen";
+    const wiederherstellen = document.createElement("button");
+    wiederherstellen.type = "button";
+    wiederherstellen.className = "secondary-button";
+    wiederherstellen.textContent = "Backup wiederherstellen";
+    const dateiEingabe = document.createElement("input");
+    dateiEingabe.type = "file";
+    dateiEingabe.accept = ".json,application/json";
+    dateiEingabe.hidden = true;
+
+    sichern.addEventListener("click", async () => {
+        sichern.disabled = true;
+        try {
+            const backup = await inventurBackupErstellen();
+            backup.einstellungen = { sperrzeit: sperrzeitEinstellungLaden() };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "Inventur_Backup_" + new Date().toLocaleDateString("sv-SE") + ".json";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } catch (error) {
+            console.error(error);
+            alert("Backup fehlgeschlagen: " + error.message);
+        } finally {
+            sichern.disabled = false;
+        }
+    });
+    wiederherstellen.addEventListener("click", () => dateiEingabe.click());
+    dateiEingabe.addEventListener("change", async () => {
+        const datei = dateiEingabe.files?.[0];
+        dateiEingabe.value = "";
+        if (!datei) return;
+        if (datei.size > 50 * 1024 * 1024) return alert("Backup-Datei ist zu groß (max. 50 MB).");
+        wiederherstellen.disabled = true;
+        try {
+            const backup = JSON.parse(await datei.text());
+            const daten = inventurBackupPruefen(backup);
+            const anzahl = daten.inventuren.length;
+            const bestaetigt = confirm(
+                `ACHTUNG: Die Wiederherstellung ersetzt ALLE aktuell auf diesem Gerät gespeicherten Inventuren durch ${anzahl} Inventuren aus dem Backup.\n\nVorhandene Daten, die nicht im Backup stehen, gehen verloren. Fortfahren?`
+            );
+            if (!bestaetigt) return;
+            await inventurBackupWiederherstellen(backup);
+            if (Number.isInteger(backup.einstellungen?.sperrzeit) &&
+                backup.einstellungen.sperrzeit >= 0 && backup.einstellungen.sperrzeit <= 1000 &&
+                backup.einstellungen.sperrzeit % 50 === 0) {
+                localStorage.setItem("inventur_sperrzeit", String(backup.einstellungen.sperrzeit));
+            }
+            dialog.close();
+            window.location.reload();
+        } catch (error) {
+            console.error(error);
+            alert("Wiederherstellung fehlgeschlagen: " + error.message);
+        } finally {
+            wiederherstellen.disabled = false;
+        }
+    });
+    backupGruppe.append(backupTitel, backupInfo, sichern, wiederherstellen, dateiEingabe);
+
+    // ======================================
     // SCHLIESSEN
     // ======================================
 
@@ -223,6 +326,7 @@ settingsButton.addEventListener("click", () => {
     dialog.append(
         titel,
         gruppe,
+        backupGruppe,
         fertig
     );
 
@@ -259,9 +363,167 @@ async function bereichsverwaltungOeffnen(inventurID) {
         const titel = document.createElement("h2");
         titel.textContent = inventur.name;
         const beschreibung = document.createElement("p");
-        beschreibung.textContent = "Bereiche verwalten";
+        beschreibung.textContent = inventur.status === "Aktiv" ? "Bereiche verwalten" : "Abgeschlossen · nur lesen";
         karte.append(titel, beschreibung);
+
+        // Inventurnamen bearbeiten, unabhängig vom Abschlussstatus.
+        const umbenennen = document.createElement("button");
+        umbenennen.type = "button";
+        umbenennen.className = "inventory-rename-button";
+        umbenennen.textContent = "Name ändern";
+        umbenennen.addEventListener("click", async () => {
+            const dialog = document.createElement("dialog");
+            dialog.className = "edit-dialog";
+            const ueberschrift = document.createElement("h2");
+            ueberschrift.textContent = "Inventur umbenennen";
+            const eingabe = document.createElement("input");
+            eingabe.className = "edit-input";
+            eingabe.type = "text";
+            eingabe.maxLength = 100;
+            eingabe.value = inventur.name;
+            eingabe.setAttribute("aria-label", "Neuer Inventurname");
+            const fehler = document.createElement("p");
+            fehler.className = "edit-error";
+            fehler.hidden = true;
+            const speichern = document.createElement("button");
+            speichern.type = "button";
+            speichern.className = "primary-button";
+            speichern.textContent = "Speichern";
+            const abbrechen = document.createElement("button");
+            abbrechen.type = "button";
+            abbrechen.className = "secondary-button";
+            abbrechen.textContent = "Abbrechen";
+            abbrechen.addEventListener("click", () => dialog.close());
+            dialog.addEventListener("close", () => dialog.remove(), { once: true });
+            async function nameSpeichern() {
+                const neuerName = eingabe.value.trim();
+                if (!neuerName) {
+                    fehler.textContent = "Bitte einen Inventurnamen eingeben.";
+                    fehler.hidden = false;
+                    return;
+                }
+                speichern.disabled = true;
+                try {
+                    const alle = await inventurenLaden();
+                    if (alle.some(i => i.id !== inventurID && namenGleich(i.name, neuerName))) {
+                        fehler.textContent = "Dieser Inventurname existiert bereits.";
+                        fehler.hidden = false;
+                        return;
+                    }
+                    const aktuell = await inventurLaden(inventurID);
+                    if (!aktuell) throw new Error("Inventur nicht gefunden.");
+                    aktuell.name = neuerName;
+                    aktuell.bearbeitetAm = new Date().toISOString();
+                    await inventurSpeichern(aktuell);
+                    dialog.close();
+                    await bereichsverwaltungOeffnen(inventurID);
+                } catch (error) {
+                    console.error(error);
+                    fehler.textContent = "Umbenennen fehlgeschlagen: " + error.message;
+                    fehler.hidden = false;
+                } finally {
+                    speichern.disabled = false;
+                }
+            }
+            speichern.addEventListener("click", nameSpeichern);
+            eingabe.addEventListener("keydown", event => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    if (!speichern.disabled) nameSpeichern();
+                }
+            });
+            dialog.append(ueberschrift, eingabe, fehler, speichern, abbrechen);
+            document.body.appendChild(dialog);
+            dialog.showModal();
+            eingabe.focus();
+            eingabe.select();
+        });
+        karte.appendChild(umbenennen);
         mainElement.appendChild(karte);
+
+        const statusButton = document.createElement("button");
+        statusButton.type = "button";
+        statusButton.className = "inventory-status-button " + (inventur.status === "Aktiv" ? "status-close" : "status-reopen");
+        statusButton.textContent = inventur.status === "Aktiv" ? "Inventur abschließen" : "Inventur wieder öffnen";
+        statusButton.addEventListener("click", async () => {
+            const neuerStatus = inventur.status === "Aktiv" ? "Abgeschlossen" : "Aktiv";
+            if (!confirm(neuerStatus === "Abgeschlossen"
+                ? "Inventur abschließen? Danach sind Buchungen und Bereichsänderungen gesperrt."
+                : "Inventur wieder zur Bearbeitung öffnen?")) return;
+            statusButton.disabled = true;
+            try {
+                await inventurStatusSetzen(inventurID, neuerStatus);
+                await bereichsverwaltungOeffnen(inventurID);
+            } catch (error) {
+                console.error(error);
+                alert("Status konnte nicht geändert werden: " + error.message);
+                statusButton.disabled = false;
+            }
+        });
+        karte.appendChild(statusButton);
+
+        const loeschButton = document.createElement("button");
+        loeschButton.type = "button";
+        loeschButton.className = "inventory-delete-button";
+        loeschButton.textContent = "Inventur löschen";
+        loeschButton.addEventListener("click", () => {
+            const dialog = document.createElement("dialog");
+            dialog.className = "edit-dialog inventory-delete-dialog";
+            const titelLoeschen = document.createElement("h2");
+            titelLoeschen.textContent = "Inventur endgültig löschen";
+            const warnung = document.createElement("p");
+            warnung.textContent = "Alle Bereiche, Buchungen, Rücknahmen und Schnellauswahl-Daten dieser Inventur werden unwiderruflich gelöscht.";
+            const anweisung = document.createElement("label");
+            anweisung.textContent = "Zur Bestätigung den Inventurnamen exakt eingeben:";
+            anweisung.htmlFor = "delete-inventory-confirm";
+            const nameHinweis = document.createElement("strong");
+            nameHinweis.textContent = inventur.name;
+            const eingabe = document.createElement("input");
+            eingabe.id = "delete-inventory-confirm";
+            eingabe.className = "edit-input";
+            eingabe.type = "text";
+            eingabe.autocomplete = "off";
+            const fehler = document.createElement("p");
+            fehler.className = "edit-error";
+            fehler.hidden = true;
+            const loeschen = document.createElement("button");
+            loeschen.type = "button";
+            loeschen.className = "danger-button";
+            loeschen.textContent = "Endgültig löschen";
+            loeschen.disabled = true;
+            const abbrechen = document.createElement("button");
+            abbrechen.type = "button";
+            abbrechen.className = "secondary-button";
+            abbrechen.textContent = "Abbrechen";
+            eingabe.addEventListener("input", () => {
+                loeschen.disabled = eingabe.value !== inventur.name;
+                fehler.hidden = true;
+            });
+            abbrechen.addEventListener("click", () => dialog.close());
+            dialog.addEventListener("close", () => dialog.remove(), { once: true });
+            loeschen.addEventListener("click", async () => {
+                if (eingabe.value !== inventur.name || loeschen.disabled) return;
+                loeschen.disabled = true;
+                abbrechen.disabled = true;
+                try {
+                    await inventurVollstaendigLoeschen(inventurID, inventur.name);
+                    dialog.close();
+                    window.location.reload();
+                } catch (error) {
+                    console.error(error);
+                    fehler.textContent = "Löschen fehlgeschlagen: " + error.message;
+                    fehler.hidden = false;
+                    abbrechen.disabled = false;
+                    loeschen.disabled = eingabe.value !== inventur.name;
+                }
+            });
+            dialog.append(titelLoeschen, warnung, anweisung, nameHinweis,
+                eingabe, fehler, loeschen, abbrechen);
+            document.body.appendChild(dialog);
+            dialog.showModal();
+            eingabe.focus();
+        });
+        karte.appendChild(loeschButton);
 
         const eingabeKarte = document.createElement("section");
         eingabeKarte.className = "card";
@@ -286,7 +548,7 @@ async function bereichsverwaltungOeffnen(inventurID) {
             await neuenBereichSpeichern(inventurID, name);
         });
         eingabeKarte.append(eingabeTitel, formular);
-        mainElement.appendChild(eingabeKarte);
+        if (inventur.status === "Aktiv") mainElement.appendChild(eingabeKarte);
 
         const liste = document.createElement("section");
         liste.className = "card";
@@ -304,14 +566,18 @@ async function bereichsverwaltungOeffnen(inventurID) {
             eintrag.type = "button";
             eintrag.className = "inventory-entry";
             eintrag.textContent = bereich.name;
-            eintrag.addEventListener("click", () => bereichBearbeiten(inventurID, bereich.id));
+            if (inventur.status === "Aktiv") {
+                eintrag.addEventListener("click", () => bereichBearbeiten(inventurID, bereich.id));
+            } else {
+                eintrag.disabled = true;
+            }
             liste.appendChild(eintrag);
         }
         mainElement.appendChild(liste);
         const fertig = document.createElement("button");
         fertig.type = "button";
         fertig.className = "primary-button";
-        fertig.textContent = "Fertig";
+        fertig.textContent = inventur.status === "Aktiv" ? "Fertig" : "Auswertung und Historie öffnen";
         fertig.disabled = bereiche.length === 0;
         fertig.addEventListener("click", () => erfassungOeffnen(inventurID));
         mainElement.appendChild(fertig);
@@ -323,6 +589,7 @@ async function bereichsverwaltungOeffnen(inventurID) {
 
 async function neuenBereichSpeichern(inventurID, name) {
     try {
+        await inventurAktivPruefen(inventurID);
         const bereiche = await bereicheLaden(inventurID);
         if (bereiche.some(b => namenGleich(b.name, name))) return alert("Dieser Bereich existiert bereits.");
         const bereich = { id: crypto.randomUUID(), inventurID, name, erstelltAm: new Date().toISOString() };
@@ -342,6 +609,7 @@ async function neuenBereichSpeichern(inventurID, name) {
 
 async function bereichBearbeiten(inventurID, bereichID) {
     try {
+        await inventurAktivPruefen(inventurID);
         const bereich = await bereichLaden(bereichID);
         if (!bereich || bereich.inventurID !== inventurID) return;
         const dialog = document.createElement("dialog");
@@ -425,6 +693,7 @@ async function bereichBearbeiten(inventurID, bereichID) {
 
 async function bereichMitBestaetigungLoeschen(inventurID, bereichID) {
     try {
+        await inventurAktivPruefen(inventurID);
         const bereich = await bereichLaden(bereichID);
         if (!bereich || bereich.inventurID !== inventurID) return;
         if (!confirm(`Möchtest du den Bereich "${bereich.name}" wirklich löschen?\n\nDieser Vorgang kann nicht rückgängig gemacht werden.`)) return;
@@ -448,6 +717,7 @@ async function erfassungOeffnen(inventurID) {
         const inventur = await inventurLaden(inventurID);
         const bereiche = (await bereicheLaden(inventurID)).sort(bereicheSortieren);
         if (!inventur || !bereiche.length) return alert("Bitte zuerst einen Bereich anlegen.");
+        const nurLesen = inventur.status !== "Aktiv";
         mainElement.replaceChildren();
         document.querySelector(".app-header").hidden = true;
         mainElement.classList.add("capture-screen");
@@ -886,12 +1156,20 @@ async function erfassungOeffnen(inventurID) {
         behaelterFeld.addEventListener("input", () => {
             behaelterFeld.value = behaelterFeld.value.replace(/\D/g, "").slice(0, 6);
         });
+        // Behälternummer beim Anwählen vollständig markieren
+        behaelterFeld.addEventListener("focus", () => {
+            behaelterFeld.select();
+        });
         const mengenFeld = document.createElement("input");
         mengenFeld.type = "text";
         mengenFeld.inputMode = "numeric";
         mengenFeld.value = "1";
         mengenFeld.autocomplete = "off";
         mengenFeld.required = true;
+        // Menge beim Anwählen vollständig markieren
+        mengenFeld.addEventListener("focus", () => {
+            mengenFeld.select();
+        });
         const minusButton = document.createElement("button");
         minusButton.type = "button";
         minusButton.className = "secondary-button";
@@ -1419,6 +1697,22 @@ async function erfassungOeffnen(inventurID) {
         );
 
         mainElement.appendChild(untereNavigation);
+        if (nurLesen) {
+            schnellwahlKarte.hidden = true;
+            mengenKarte.hidden = true;
+            erfassungsKarte.hidden = true;
+            rueckgaengigButton.disabled = true;
+            refreshButton.disabled = true;
+            modusSchalter.disabled = true;
+            erfassungTab.disabled = true;
+            const statusHinweis = document.createElement("p");
+            statusHinweis.className = "empty-state";
+            statusHinweis.textContent = "Diese Inventur ist abgeschlossen. Historie und Auswertung sind verfügbar.";
+            auswertungKarte.appendChild(statusHinweis);
+            // Auswertung als Startansicht für abgeschlossene Inventuren.
+            await auswertungAktualisieren();
+            ansichtWechseln("auswertung");
+        }
         
         // ==========================================
         // MARK: MANUELLE BUCHUNG MIT VISUELLER RÜCKMELDUNG
