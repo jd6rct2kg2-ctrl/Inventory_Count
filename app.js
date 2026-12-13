@@ -5,6 +5,31 @@ const newInventoryButton = document.getElementById("newInventoryButton");
 const settingsButton = document.getElementById("settingsButton");
 const activeInventories = document.getElementById("activeInventories");
 const mainElement = document.querySelector("main");
+// Version dieser ausgelieferten Anwendungsdatei (unabhängig von der Cache-Nummer).
+const SOFTWARE_VERSION = self.INVENTUR_APP_VERSION;
+if (typeof SOFTWARE_VERSION !== "string") {
+    console.warn("version.js wurde nicht vor app.js geladen.");
+}
+const DESIGN_KEY = "inventur_design";
+function designLaden() {
+    const wert = localStorage.getItem(DESIGN_KEY);
+    return ["auto", "light", "dark"].includes(wert) ? wert : "auto";
+}
+function designAnwenden(wert) {
+    document.documentElement.dataset.theme = wert;
+    document.documentElement.style.colorScheme = wert === "auto" ? "light dark" : wert;
+}
+designAnwenden(designLaden());
+function versionsanzeigeAktualisieren() {
+    const footer = document.querySelector(".app-footer");
+    if (footer) footer.textContent = "Inventory Count · v" + (SOFTWARE_VERSION || "unbekannt");
+}
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", versionsanzeigeAktualisieren);
+} else {
+    versionsanzeigeAktualisieren();
+}
+
 
 const namenGleich = (a, b) => a.trim().toLocaleLowerCase("de-DE") === b.trim().toLocaleLowerCase("de-DE");
 const bereicheSortieren = (a, b) => a.name.localeCompare(b.name, "de-DE", { numeric: true });
@@ -230,6 +255,44 @@ settingsButton.addEventListener("click", () => {
     );
 
     // ======================================
+    // GRUPPE: DARSTELLUNG
+    // ======================================
+    const designGruppe = document.createElement("section");
+    designGruppe.className = "settings-group";
+    const designTitel = document.createElement("h3");
+    designTitel.textContent = "Design";
+    const designAuswahl = document.createElement("div");
+    designAuswahl.className = "design-choice";
+    for (const [wert, text] of [
+        ["light", "Hell"], ["dark", "Dunkel"], ["auto", "Automatisch"]
+    ]) {
+        const label = document.createElement("label");
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "inventur-design";
+        radio.value = wert;
+        radio.checked = designLaden() === wert;
+        const beschriftung = document.createElement("span");
+        beschriftung.textContent = text;
+        label.append(radio, beschriftung);
+        radio.addEventListener("change", () => {
+            if (!radio.checked) return;
+            try {
+                localStorage.setItem(DESIGN_KEY, wert);
+                designAnwenden(wert);
+            } catch (error) {
+                console.error(error);
+                alert("Das Design konnte nicht gespeichert werden.");
+            }
+        });
+        designAuswahl.appendChild(label);
+    }
+    const designHinweis = document.createElement("p");
+    designHinweis.className = "settings-hint";
+    designHinweis.textContent = "Automatisch folgt der Systemeinstellung.";
+    designGruppe.append(designTitel, designAuswahl, designHinweis);
+
+    // ======================================
     // GRUPPE: DATENSICHERUNG
     // ======================================
     const backupGruppe = document.createElement("section");
@@ -256,7 +319,7 @@ settingsButton.addEventListener("click", () => {
         sichern.disabled = true;
         try {
             const backup = await inventurBackupErstellen();
-            backup.einstellungen = { sperrzeit: sperrzeitEinstellungLaden() };
+            backup.einstellungen = { sperrzeit: sperrzeitEinstellungLaden(), design: designLaden() };
             const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
@@ -294,6 +357,10 @@ settingsButton.addEventListener("click", () => {
                 backup.einstellungen.sperrzeit % 50 === 0) {
                 localStorage.setItem("inventur_sperrzeit", String(backup.einstellungen.sperrzeit));
             }
+            if (["auto", "light", "dark"].includes(backup.einstellungen?.design)) {
+                localStorage.setItem(DESIGN_KEY, backup.einstellungen.design);
+                designAnwenden(backup.einstellungen.design);
+            }
             dialog.close();
             window.location.reload();
         } catch (error) {
@@ -326,6 +393,7 @@ settingsButton.addEventListener("click", () => {
     dialog.append(
         titel,
         gruppe,
+        designGruppe,
         backupGruppe,
         fertig
     );
@@ -460,7 +528,10 @@ async function bereichsverwaltungOeffnen(inventurID) {
                 statusButton.disabled = false;
             }
         });
-        karte.appendChild(statusButton);
+        const aktionen = document.createElement("div");
+        aktionen.className = "inventory-management-actions";
+        aktionen.append(umbenennen, statusButton);
+        karte.appendChild(aktionen);
 
         const loeschButton = document.createElement("button");
         loeschButton.type = "button";
@@ -523,7 +594,12 @@ async function bereichsverwaltungOeffnen(inventurID) {
             dialog.showModal();
             eingabe.focus();
         });
-        karte.appendChild(loeschButton);
+        const loeschBereich = document.createElement("div");
+        loeschBereich.className = "inventory-danger-zone";
+        const loeschHinweis = document.createElement("span");
+        loeschHinweis.textContent = "Dauerhaft entfernen";
+        loeschBereich.append(loeschHinweis, loeschButton);
+        karte.appendChild(loeschBereich);
 
         const eingabeKarte = document.createElement("section");
         eingabeKarte.className = "card";
@@ -755,13 +831,12 @@ async function erfassungOeffnen(inventurID) {
         const rueckgaengigButton = document.createElement("button");
         rueckgaengigButton.type = "button";
         rueckgaengigButton.className = "undo-button";
-        rueckgaengigButton.textContent = "↶";
+        rueckgaengigButton.innerHTML = '<span class="undo-icon" aria-hidden="true">↩</span><span>Rückgängig</span>';
         rueckgaengigButton.title = "Letzte Buchung rückgängig";
         rueckgaengigButton.setAttribute("aria-label", "Letzte Buchung rückgängig machen");
         kopf.append(
             zurueck,
             titel,
-            rueckgaengigButton,
             auswahl,
             settingsButton
         );
@@ -1175,14 +1250,51 @@ async function erfassungOeffnen(inventurID) {
         minusButton.className = "secondary-button";
         minusButton.textContent = "±";
         minusButton.addEventListener("click", () => {
-            mengenFeld.value = mengenFeld.value.startsWith("-") ? mengenFeld.value.slice(1) : "-" + mengenFeld.value;
+
+            const istNegativ = mengenFeld.value.startsWith("-");
+
+            if (istNegativ) {
+                mengenFeld.value = mengenFeld.value.slice(1);
+            } else {
+                mengenFeld.value = "-" + mengenFeld.value;
+            }
+
+            vorzeichenAktualisieren();
         });
+
+        function vorzeichenAktualisieren() {
+
+            const istNegativ = mengenFeld.value.startsWith("-");
+
+            minusButton.classList.toggle(
+                "manual-minus-active",
+                istNegativ
+            );
+
+            minusButton.setAttribute(
+                "aria-pressed",
+                String(istNegativ)
+            );
+        }
+
+        // Auch bei manueller Änderung aktualisieren
+        mengenFeld.addEventListener(
+            "input",
+            vorzeichenAktualisieren
+        );
+
+        // Ausgangszustand
+        vorzeichenAktualisieren();
         const buchenButton = document.createElement("button");
         buchenButton.type = "submit";
         buchenButton.className = "primary-button";
         buchenButton.textContent = "Buchen";
         formular.append(behaelterFeld, mengenFeld, minusButton, buchenButton);
-        erfassungsKarte.append(erfassungsTitel, formular);
+        // Rückgängig gehört zur manuellen Erfassung, wirkt aber auf alle Buchungsarten.
+        const manuellerKopf = document.createElement("div");
+        manuellerKopf.className = "manual-entry-header";
+        manuellerKopf.append(erfassungsTitel, rueckgaengigButton);
+        erfassungsKarte.append(manuellerKopf, formular);
         mainElement.appendChild(erfassungsKarte);
 
         const historieKarte = document.createElement("section");
@@ -1267,6 +1379,11 @@ async function erfassungOeffnen(inventurID) {
         const behaelterSuche = document.createElement("input");
 
         behaelterSuche.type = "search";
+        // Numerische Tastatur auf dem iPhone
+        behaelterSuche.inputMode = "numeric";
+
+        // Nur Ziffern für Behälternummern
+        behaelterSuche.pattern = "[0-9]*";
         behaelterSuche.placeholder = "Behälter suchen";
         behaelterSuche.setAttribute(
             "aria-label",
@@ -1275,6 +1392,14 @@ async function erfassungOeffnen(inventurID) {
 
         behaelterSuche.autocomplete = "off";
 
+        behaelterSuche.addEventListener("input", () => {
+            const bereinigt = behaelterSuche.value.replace(/\D/g, "");
+
+            if (behaelterSuche.value !== bereinigt) {
+                behaelterSuche.value = bereinigt;
+            }
+        });
+        
         filterBereich.append(
             bereichFilter,
             behaelterSuche
@@ -1770,6 +1895,9 @@ async function erfassungOeffnen(inventurID) {
                 // Manuelle Menge zurücksetzen
 
                 mengenFeld.value = "1";
+                
+                vorzeichenAktualisieren();
+
 
                 // Historie aktualisieren
 
@@ -1811,9 +1939,12 @@ async function erfassungOeffnen(inventurID) {
                 setTimeout(() => rueckgaengigButton.classList.remove("undo-success"), 300);
             } catch (error) {
                 console.error(error);
+                rueckgaengigButton.classList.add("undo-error");
+                setTimeout(() => rueckgaengigButton.classList.remove("undo-error"), 450);
                 alert(error.message);
             } finally {
-                rueckgaengigButton.disabled = false;
+                rueckgaengigButton.disabled = nurLesen;
+
                 buchenButton.disabled = false;
             }
         });

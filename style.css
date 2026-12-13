@@ -1327,10 +1327,11 @@ body.capture-active .app {
 main.capture-screen {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto
-        auto
-        auto
-        auto
+    grid-template-rows:
+        max-content
+        max-content
+        max-content
+        max-content
         minmax(0, 1fr);
     gap: 5px;
     height: 100dvh;
@@ -1959,4 +1960,337 @@ main.capture-screen {
         padding: 10px;
         margin-bottom: 10px;
     }
+}
+/* =========================================
+   MANUELLE ERFASSUNG
+   VORZEICHEN-HERVORHEBUNG
+========================================= */
+
+/* Standard: Plus-Modus */
+
+.capture-screen .booking-form .secondary-button {
+    background: linear-gradient(
+        145deg,
+        #1685ff,
+        #004ab8
+    );
+
+    color: #ffffff;
+
+    border: 2px solid #78c4ff;
+
+    font-weight: 800;
+
+    box-shadow:
+        0 0 12px rgba(0, 105, 255, 0.25);
+}
+
+/* Aktiver Minus-Modus */
+
+.capture-screen .booking-form
+.secondary-button.manual-minus-active {
+
+    background: linear-gradient(
+        145deg,
+        #ff354e,
+        #b50024
+    ) !important;
+
+    color: #ffffff !important;
+
+    border: 2px solid #ff9aa7 !important;
+
+    box-shadow:
+        0 0 15px rgba(255, 30, 60, 0.45) !important;
+}
+/* =========================================
+   IPHONE BILDSCHIRMDREHUNG
+========================================= */
+
+main.capture-screen {
+    width: 100%;
+    max-width: 100%;
+
+    height: 100dvh;
+
+    min-width: 0;
+    min-height: 0;
+}
+
+.capture-screen .capture-quick-panel {
+    min-width: 0;
+    width: 100%;
+}
+
+.capture-screen .quick-grid {
+    width: 100%;
+
+    min-width: 0;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+}
+
+.capture-screen .quick-button {
+    min-width: 0;
+    max-width: 100%;
+}
+/* =========================================
+   STABILES GRID NACH BILDSCHIRMDREHUNG
+========================================= */
+
+/* Obere Bereiche dürfen nicht zusammengedrückt werden */
+
+.capture-screen .capture-navigation-card,
+.capture-screen .capture-quick-panel,
+.capture-screen .capture-quantity-panel,
+.capture-screen .capture-manual-panel {
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+/* Historie nutzt nur den verbleibenden Platz */
+
+.capture-screen .capture-history-panel {
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Nur der Tabelleninhalt ist scrollbar */
+
+.capture-screen .booking-history {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Grid-Berechnung auf schmalen Displays */
+
+.capture-screen .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    min-width: 0;
+}
+
+
+/* ==================================================
+   ERFASSUNG: BREITE BEREICHSAUSWAHL / RÜCKGÄNGIG
+   Bestehende feste Bildschirmaufteilung bleibt erhalten.
+================================================== */
+.capture-screen .capture-navigation {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.capture-screen .capture-navigation h2 {
+    flex: 0 0 auto;
+    font-size: 16px;
+    margin: 0;
+    white-space: nowrap;
+}
+.capture-screen .capture-navigation select {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
+    max-width: none;
+    font-size: 14px;
+    padding: 8px 7px;
+}
+.capture-screen .capture-navigation .capture-back,
+.capture-screen .capture-navigation .icon-button {
+    flex: 0 0 38px;
+}
+.capture-screen .manual-entry-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    margin-bottom: 6px;
+}
+.capture-screen .manual-entry-header h2 {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+}
+.capture-screen .manual-entry-header .undo-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    gap: 5px;
+    width: auto;
+    height: 34px;
+    min-height: 34px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: rgba(105, 135, 175, .13);
+    color: var(--text);
+    box-shadow: none;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    touch-action: manipulation;
+}
+.capture-screen .manual-entry-header .undo-icon {
+    font-size: 20px;
+    line-height: 1;
+}
+.capture-screen .manual-entry-header .undo-button.undo-success {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
+}
+.capture-screen .manual-entry-header .undo-button.undo-error {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: white;
+}
+.capture-screen .manual-entry-header .undo-button:disabled {
+    opacity: .4;
+}
+@media (max-width: 375px) {
+    .capture-screen .capture-navigation { gap: 4px; }
+    .capture-screen .capture-navigation h2 { font-size: 14px; }
+    .capture-screen .capture-navigation .capture-back,
+    .capture-screen .capture-navigation .icon-button { flex-basis: 34px; }
+    .capture-screen .capture-navigation select { font-size: 12px; }
+    .capture-screen .manual-entry-header .undo-button { padding: 4px 7px; font-size: 11px; }
+}
+
+
+/* ==================================================
+   DESIGN-AUSWAHL UND INVENTUR-AKTIONEN
+================================================== */
+:root[data-theme="light"] {
+    color-scheme: light;
+    --primary: #142d4d;
+    --primary-light: #2463a6;
+    --background: #edf1f6;
+    --surface: #ffffff;
+    --text: #172638;
+    --secondary: #687789;
+    --border: #dce3ec;
+    --success: #22a06b;
+    --danger: #e5484d;
+    --shadow: 0 3px 14px rgba(20,40,70,.06);
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --primary: #111b2b;
+    --primary-light: #285fa8;
+    --background: #080d15;
+    --surface: rgba(30,40,56,.72);
+    --text: #f4f7fc;
+    --secondary: #a0aec1;
+    --border: rgba(255,255,255,.10);
+    --success: #30c48d;
+    --danger: #ff5a65;
+    --shadow: 0 4px 18px rgba(0,0,0,.18);
+}
+:root[data-theme="light"] body {
+    background: #edf1f6;
+    background-attachment: scroll;
+}
+:root[data-theme="dark"] body {
+    background: radial-gradient(ellipse at 15% 10%,rgba(39,94,167,.25),transparent 45%),
+                radial-gradient(ellipse at 85% 85%,rgba(38,75,135,.18),transparent 50%),#080d15;
+    background-attachment: fixed;
+}
+/* Automatisch folgt den bestehenden prefers-color-scheme-Regeln. */
+:root[data-theme="dark"] .bottom-navigation {
+    background: rgba(28,38,54,.88);
+    border-color: rgba(180,200,230,.18);
+}
+:root[data-theme="dark"] .bottom-tab { color: #aab8cc; }
+:root[data-theme="dark"] .bottom-tab.active {
+    color: #fff;
+    background: linear-gradient(145deg,rgba(55,125,215,.38),rgba(35,80,155,.25));
+}
+:root[data-theme="light"] .bottom-navigation {
+    background: rgba(245,248,253,.88);
+    border-color: rgba(90,120,160,.18);
+}
+:root[data-theme="light"] .bottom-tab { color: #65758a; }
+:root[data-theme="light"] .bottom-tab.active {
+    color: #185aab;
+    background: rgba(55,125,215,.13);
+}
+.settings-dialog .design-choice {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 5px;
+}
+.settings-dialog .design-choice label { position: relative; min-width: 0; cursor: pointer; }
+.settings-dialog .design-choice input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+.settings-dialog .design-choice span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 5px 3px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: rgba(130,145,165,.10);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+}
+.settings-dialog .design-choice input:checked + span {
+    background: #2463a6;
+    color: #fff;
+    border-color: #4a94e8;
+}
+.settings-dialog .design-choice input:focus-visible + span {
+    outline: 2px solid #4a94e8;
+    outline-offset: 2px;
+}
+.inventory-management-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+.inventory-management-actions .inventory-rename-button,
+.inventory-management-actions .inventory-status-button {
+    margin: 0;
+    min-height: 40px;
+    padding: 8px 12px;
+}
+.inventory-management-actions .inventory-status-button.status-close {
+    background: rgba(70,125,185,.10);
+    border: 1px solid rgba(70,125,185,.35);
+    color: var(--text);
+}
+.inventory-danger-zone {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+.inventory-danger-zone > span {
+    color: var(--secondary);
+    font-size: 11px;
+}
+.inventory-danger-zone .inventory-delete-button {
+    margin: 0;
+    min-height: 38px;
+    padding: 7px 12px;
+    background: rgba(210,55,70,.12);
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    font-weight: 700;
 }

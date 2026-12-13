@@ -22,6 +22,7 @@
 
         <script src="xlsx.full.min.js" defer></script>
         <script src="db.js" defer></script>
+        <script src="version.js" defer></script>
         <script src="app.js" defer></script></head>
 
 <body>
@@ -267,7 +268,9 @@
                 );
 
                 const registrierung =
-                    await navigator.serviceWorker.register("./sw.js");
+                    await navigator.serviceWorker.register("./sw.js", {
+                        updateViaCache: "none"
+                    });
 
                 console.log(
                     "Service Worker registriert:",
