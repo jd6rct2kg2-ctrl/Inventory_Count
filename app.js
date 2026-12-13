@@ -1169,125 +1169,173 @@ async function erfassungOeffnen(inventurID) {
             }
         });
         
+        // Schritt 46.1: Exportbereich unabhängig von Auswertungsfiltern wählen.
+        function exportBereichWaehlen() {
+            return new Promise(resolve => {
+                const dialog = document.createElement("dialog");
+                dialog.className = "edit-dialog export-dialog";
+                const titel = document.createElement("h2");
+                titel.textContent = "Exportumfang auswählen";
+                const label = document.createElement("label");
+                label.textContent = "Welche Daten exportieren?";
+                label.className = "export-scope-label";
+                const auswahlExport = document.createElement("select");
+                auswahlExport.className = "export-scope-select";
+                auswahlExport.setAttribute("aria-label", "Exportumfang");
+                const alle = document.createElement("option");
+                alle.value = "";
+                alle.textContent = "Gesamte Inventur";
+                auswahlExport.appendChild(alle);
+                for (const bereich of bereiche) {
+                    const option = document.createElement("option");
+                    option.value = bereich.id;
+                    option.textContent = bereich.name;
+                    auswahlExport.appendChild(option);
+                }
+                const hinweis = document.createElement("p");
+                hinweis.className = "settings-hint";
+                hinweis.textContent = "Die Filter und die Suche der Auswertung beeinflussen den Export nicht.";
+                const starten = document.createElement("button");
+                starten.type = "button";
+                starten.className = "primary-button";
+                starten.textContent = "Export starten";
+                const abbrechen = document.createElement("button");
+                abbrechen.type = "button";
+                abbrechen.className = "secondary-button";
+                abbrechen.textContent = "Abbrechen";
+                let ergebnis = null;
+                starten.addEventListener("click", () => {
+                    ergebnis = auswahlExport.value;
+                    dialog.close();
+                });
+                abbrechen.addEventListener("click", () => dialog.close());
+                dialog.addEventListener("close", () => {
+                    dialog.remove();
+                    resolve(ergebnis);
+                }, { once: true });
+                dialog.append(titel, label, auswahlExport, hinweis, starten, abbrechen);
+                document.body.appendChild(dialog);
+                dialog.showModal();
+            });
+        }
+
+        async function exportBestaendeLaden(bereichID) {
+            const buchungen = await buchungenLaden(inventurID);
+            const namen = new Map(bereiche.map(b => [b.id, b.name]));
+            const map = new Map();
+            for (const buchung of buchungen) {
+                if (buchung.istRueckgaengig || !namen.has(buchung.bereichID)) continue;
+                if (bereichID && buchung.bereichID !== bereichID) continue;
+                const key = JSON.stringify([buchung.bereichID, buchung.behaelterNummer]);
+                if (!map.has(key)) {
+                    map.set(key, {
+                        bereich: namen.get(buchung.bereichID),
+                        nummer: buchung.behaelterNummer,
+                        bestand: 0
+                    });
+                }
+                const eintrag = map.get(key);
+                eintrag.bestand += buchung.menge;
+                if (!Number.isSafeInteger(eintrag.bestand)) throw new Error("Zahlenüberlauf beim Export.");
+            }
+            return [...map.values()].sort((a, b) =>
+                a.bereich.localeCompare(b.bereich, "de-DE", { numeric: true }) ||
+                a.nummer.localeCompare(b.nummer, "de-DE", { numeric: true })
+            );
+        }
+
+        // Gemeinsame Historienbasis für CSV und Excel.
+        async function exportHistorieLaden(bereichID) {
+            const buchungen = await buchungenLaden(inventurID);
+            const namen = new Map(bereiche.map(b => [b.id, b.name]));
+            return buchungen
+                .filter(b => namen.has(b.bereichID) && (!bereichID || b.bereichID === bereichID))
+                .map(b => ({
+                    bereich: namen.get(b.bereichID),
+                    nummer: String(b.behaelterNummer),
+                    menge: b.menge,
+                    buchungsNummer: b.buchungsNummer,
+                    zeitpunkt: b.zeitpunkt,
+                    status: b.istRueckgaengig ? "Zurückgenommen" : "Aktiv",
+                    rueckgaengigAm: b.rueckgaengigAm || ""
+                }))
+                .sort((a, b) =>
+                    a.bereich.localeCompare(b.bereich, "de-DE", { numeric: true }) ||
+                    a.nummer.localeCompare(b.nummer, "de-DE", { numeric: true }) ||
+                    a.buchungsNummer - b.buchungsNummer
+                );
+        }
+
+        function exportZeitFormatieren(iso) {
+            if (!iso) return "";
+            const datum = new Date(iso);
+            if (Number.isNaN(datum.getTime())) return "";
+            return datum.toLocaleString("de-DE", { hour12: false });
+        }
+
+        function exportDateiName(typ, bereichID, endung) {
+            const bereich = bereiche.find(b => b.id === bereichID);
+            const umfang = bereich ? bereich.name : "Gesamte_Inventur";
+            const sicher = umfang.normalize("NFKD").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 50);
+            const datum = new Date().toLocaleDateString("sv-SE");
+            return `Inventur_${typ}_${sicher}_${datum}.${endung}`;
+        }
+
         // ==========================================
         // EXCEL-EXPORT
         // ==========================================
 
-        excelExportButton.addEventListener("click", () => {
-
+        excelExportButton.addEventListener("click", async () => {
+            const bereichID = await exportBereichWaehlen();
+            if (bereichID === null) return;
             try {
-
-                if (typeof XLSX === "undefined") {
-                    alert("Die Excel-Bibliothek wurde nicht geladen.");
-                    return;
+                if (typeof XLSX === "undefined") throw new Error("Die Excel-Bibliothek wurde nicht geladen.");
+                const [ergebnisse, historie] = await Promise.all([
+                    exportBestaendeLaden(bereichID), exportHistorieLaden(bereichID)
+                ]);
+                const bestandsDaten = [["Bereich", "Behälternummer", "Bestand"]];
+                for (const e of ergebnisse) bestandsDaten.push([e.bereich, String(e.nummer), e.bestand]);
+                const summe = ergebnisse.reduce((sum, e) => sum + e.bestand, 0);
+                if (!Number.isSafeInteger(summe)) throw new Error("Ungültige Gesamtsumme.");
+                bestandsDaten.push(["Gesamtsumme", "", summe]);
+                const bestandsBlatt = XLSX.utils.aoa_to_sheet(bestandsDaten);
+                for (let i = 0; i < ergebnisse.length; i++) {
+                    bestandsBlatt[`B${i + 2}`] = { t: "s", v: String(ergebnisse[i].nummer) };
                 }
+                bestandsBlatt["!cols"] = [{ wch: 28 }, { wch: 22 }, { wch: 16 }];
+                bestandsBlatt["!autofilter"] = { ref: `A1:C${ergebnisse.length + 1}` };
 
-                if (aktuelleExportZeilen.length === 0) {
-                    alert("Keine Bestände zum Exportieren vorhanden.");
-                    return;
-                }
-
-                // Excel-Daten vorbereiten
-
-                const daten = [
-                    ["Bereich", "Behälternummer", "Bestand"]
-                ];
-
-                for (const eintrag of aktuelleExportZeilen) {
-
-                    daten.push([
-                        String(eintrag.bereich),
-                        String(eintrag.nummer),
-                        Number(eintrag.bestand)
+                const historieDaten = [[
+                    "Bereich", "Behälternummer", "Menge", "Buchungsnummer",
+                    "Buchungszeitpunkt", "Status", "Rücknahmezeitpunkt"
+                ]];
+                for (const h of historie) {
+                    historieDaten.push([
+                        h.bereich, h.nummer, h.menge, h.buchungsNummer,
+                        exportZeitFormatieren(h.zeitpunkt), h.status,
+                        exportZeitFormatieren(h.rueckgaengigAm)
                     ]);
                 }
-
-                // Gesamtsumme berechnen
-
-                const gesamt = aktuelleExportZeilen.reduce(
-                    (summe, eintrag) =>
-                        summe + Number(eintrag.bestand),
-                    0
-                );
-
-                if (!Number.isSafeInteger(gesamt)) {
-                    throw new Error("Ungültige Gesamtsumme.");
+                const historieBlatt = XLSX.utils.aoa_to_sheet(historieDaten);
+                for (let i = 0; i < historie.length; i++) {
+                    historieBlatt[`B${i + 2}`] = { t: "s", v: historie[i].nummer };
                 }
-
-                daten.push([
-                    "Gesamtsumme",
-                    "",
-                    gesamt
-                ]);
-
-                // Arbeitsblatt erstellen
-
-                const arbeitsblatt = XLSX.utils.aoa_to_sheet(daten);
-
-                // Behälternummern ausdrücklich als Text speichern
-
-                for (let zeile = 1; zeile <= aktuelleExportZeilen.length; zeile++) {
-
-                    const adresse = "B" + (zeile + 1);
-
-                    arbeitsblatt[adresse] = {
-                        t: "s",
-                        v: String(aktuelleExportZeilen[zeile - 1].nummer)
-                    };
-                }
-
-                // Spaltenbreiten
-
-                arbeitsblatt["!cols"] = [
-                    { wch: 28 },
-                    { wch: 22 },
-                    { wch: 16 }
+                historieBlatt["!cols"] = [
+                    { wch: 28 }, { wch: 22 }, { wch: 12 }, { wch: 18 },
+                    { wch: 23 }, { wch: 20 }, { wch: 23 }
                 ];
+                historieBlatt["!autofilter"] = { ref: `A1:G${historie.length + 1}` };
 
-                // Autofilter nur für die Bestandsdaten
-
-                arbeitsblatt["!autofilter"] = {
-                    ref: "A1:C" + (aktuelleExportZeilen.length + 1)
-                };
-
-                // Arbeitsmappe erstellen
-
-                const arbeitsmappe = XLSX.utils.book_new();
-
-                XLSX.utils.book_append_sheet(
-                    arbeitsmappe,
-                    arbeitsblatt,
-                    "Bestandsauswertung"
-                );
-
-                // Dateiname
-
-                const datum = new Date()
-                    .toLocaleDateString("sv-SE");
-
-                const dateiname =
-                    "Inventur_Auswertung_" + datum + ".xlsx";
-
-                // Excel-Datei erzeugen
-
-                XLSX.writeFile(
-                    arbeitsmappe,
-                    dateiname,
-                    {
-                        bookType: "xlsx"
-                    }
-                );
-
+                const mappe = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(mappe, bestandsBlatt, "Inventurergebnis");
+                XLSX.utils.book_append_sheet(mappe, historieBlatt, "Buchungshistorie");
+                XLSX.writeFile(mappe, exportDateiName("Export", bereichID, "xlsx"), { bookType: "xlsx" });
             } catch (error) {
-
                 console.error(error);
-
-                alert(
-                    "Der Excel-Export konnte nicht erstellt werden."
-                );
+                alert("Der Excel-Export konnte nicht erstellt werden: " + error.message);
             }
         });
-        
+
         function ansichtWechseln(ziel) {
             erfassungTab.classList.toggle("active", ziel === "erfassung");
             historieTab.classList.toggle("active", ziel === "historie");
@@ -1317,95 +1365,50 @@ async function erfassungOeffnen(inventurID) {
         // CSV-EXPORT
         // ==========================================
 
-        csvExportButton.addEventListener("click", () => {
-
+        csvExportButton.addEventListener("click", async () => {
+            const bereichID = await exportBereichWaehlen();
+            if (bereichID === null) return;
             try {
-
-                if (aktuelleExportZeilen.length === 0) {
-                    alert("Keine Bestände zum Exportieren vorhanden.");
-                    return;
-                }
-
-                // CSV-Zellen sicher formatieren
-
+                const [ergebnisse, historie] = await Promise.all([
+                    exportBestaendeLaden(bereichID), exportHistorieLaden(bereichID)
+                ]);
+                // CSV-Formeln verhindern, ohne führende Nullen zu verändern.
                 function csvZelle(wert) {
-
-                    let text = String(wert);
-
-                    // Tabellenkalkulationsformeln verhindern
-                    if (/^[\s]*[=+\-@]/.test(text)) {
-                        text = "'" + text;
-                    }
-
+                    let text = String(wert ?? "");
+                    if (/^[\s]*[=+\-@]/.test(text)) text = "'" + text;
                     return '"' + text.replace(/"/g, '""') + '"';
                 }
-
-                // Tabellenkopf
-
-                const zeilen = [
-                    ["Bereich", "Behälternummer", "Bestand"]
-                ];
-
-                // Bestandsdaten
-
-                for (const eintrag of aktuelleExportZeilen) {
-
-                    zeilen.push([
-                        eintrag.bereich,
-                        eintrag.nummer,
-                        eintrag.bestand
-                    ]);
+                function csvText(zeilen) {
+                    return "\uFEFF" + zeilen.map(z => z.map(csvZelle).join(";")).join("\r\n");
                 }
-
-                // CSV zusammensetzen
-
-                const csv = zeilen
-                    .map(zeile =>
-                        zeile.map(csvZelle).join(";")
-                    )
-                    .join("\r\n");
-
-                // UTF-8 mit BOM für Excel
-
-                const blob = new Blob(
-                    ["\uFEFF" + csv],
-                    {
+                function downloadCsv(zeilen, name) {
+                    const url = URL.createObjectURL(new Blob([csvText(zeilen)], {
                         type: "text/csv;charset=utf-8"
-                    }
-                );
-
-                // Dateiname
-
-                const datum = new Date()
-                    .toISOString()
-                    .slice(0, 10);
-
-                const dateiname =
-                    "Inventur_Auswertung_" + datum + ".csv";
-
-                // Download auslösen
-
-                const url = URL.createObjectURL(blob);
-
-                const link = document.createElement("a");
-
-                link.href = url;
-                link.download = dateiname;
-
-                document.body.appendChild(link);
-
-                link.click();
-                link.remove();
-
-                setTimeout(() => {
-                    URL.revokeObjectURL(url);
-                }, 60000);
-
+                    }));
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = name;
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 60000);
+                }
+                const bestandZeilen = [["Bereich", "Behälternummer", "Bestand"]];
+                for (const e of ergebnisse) bestandZeilen.push([e.bereich, e.nummer, e.bestand]);
+                const historieZeilen = [[
+                    "Bereich", "Behälternummer", "Menge", "Buchungsnummer",
+                    "Buchungszeitpunkt", "Status", "Rücknahmezeitpunkt"
+                ]];
+                for (const h of historie) historieZeilen.push([
+                    h.bereich, h.nummer, h.menge, h.buchungsNummer,
+                    exportZeitFormatieren(h.zeitpunkt), h.status,
+                    exportZeitFormatieren(h.rueckgaengigAm)
+                ]);
+                downloadCsv(bestandZeilen, exportDateiName("Inventurergebnis", bereichID, "csv"));
+                downloadCsv(historieZeilen, exportDateiName("Buchungshistorie", bereichID, "csv"));
             } catch (error) {
-
                 console.error(error);
-
-                alert("Die CSV-Datei konnte nicht erstellt werden.");
+                alert("Der CSV-Export konnte nicht erstellt werden: " + error.message);
             }
         });
 

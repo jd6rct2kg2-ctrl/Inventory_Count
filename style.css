@@ -1693,3 +1693,100 @@ main.capture-screen {
     font-size: 13px;
     border-radius: 10px;
 }
+/* Schritt 46.1: Exportumfang */
+.export-dialog {
+    width: min(92%, 400px);
+    max-height: 85dvh;
+    overflow-y: auto;
+}
+.export-scope-label {
+    display: block;
+    margin: 12px 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.export-scope-select {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--background);
+    color: var(--text);
+    font-size: 16px;
+}
+.export-dialog .settings-hint { margin: 12px 0 18px; }
+.export-dialog .secondary-button { margin-top: 10px; }
+/* =========================================
+   INVENTUR PWA
+   UPDATE-DIALOG
+========================================= */
+
+.update-dialog {
+    width: min(92%, 390px);
+
+    padding: 22px;
+
+    border-radius: 20px;
+
+    background: var(--surface);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+
+    box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10);
+
+    -webkit-backdrop-filter: blur(25px);
+    backdrop-filter: blur(25px);
+}
+
+.update-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+}
+
+.update-dialog h2 {
+    margin: 0 0 12px;
+
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.update-dialog p {
+    margin: 0 0 14px;
+
+    font-size: 14px;
+    line-height: 1.5;
+
+    color: var(--text);
+}
+
+.update-dialog .update-hint {
+    padding: 12px;
+
+    border-radius: 12px;
+
+    background: rgba(60, 130, 220, 0.10);
+
+    color: var(--secondary);
+
+    font-size: 13px;
+}
+
+.update-dialog .primary-button {
+    margin-top: 8px;
+}
+
+.update-dialog .secondary-button {
+    margin-top: 10px;
+    margin-bottom: 0;
+}
+
+.update-dialog button:disabled {
+    opacity: 0.55;
+}

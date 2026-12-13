@@ -11,7 +11,7 @@
     
     <link rel="manifest" href="./manifest.json">
 
-    <title>Inventur PWA</title>
+    <title>Inventory Count</title>
 
     <link rel="stylesheet" href="style.css">
 
@@ -106,5 +106,224 @@
 
     </div>
 
+    <!-- ======================================
+         INVENTUR PWA
+         KONTROLLIERTE APP-AKTUALISIERUNG
+    ====================================== -->
+
+    <script>
+    "use strict";
+
+    if ("serviceWorker" in navigator) {
+
+        let updateDialogOffen = false;
+        let updateWirdAusgefuehrt = false;
+        let updateAbgelehnt = false;
+
+        // ======================================
+        // UPDATE-DIALOG ANZEIGEN
+        // ======================================
+
+        function updateDialogAnzeigen(registrierung) {
+
+            if (
+                !registrierung.waiting ||
+                updateDialogOffen ||
+                updateWirdAusgefuehrt ||
+                updateAbgelehnt
+            ) {
+                return;
+            }
+
+            updateDialogOffen = true;
+
+            const dialog = document.createElement("dialog");
+            dialog.className = "edit-dialog update-dialog";
+
+            const titel = document.createElement("h2");
+            titel.textContent = "Neue Version verfügbar";
+
+            const beschreibung = document.createElement("p");
+
+            beschreibung.textContent =
+                "Eine neue Version der Inventur-App " +
+                "wurde heruntergeladen und ist bereit.";
+
+            const hinweis = document.createElement("p");
+            hinweis.className = "update-hint";
+
+            hinweis.textContent =
+                "Deine gespeicherten Inventuren bleiben erhalten. " +
+                "Die App wird beim Aktualisieren neu gestartet.";
+
+            // Jetzt aktualisieren
+
+            const aktualisieren = document.createElement("button");
+
+            aktualisieren.type = "button";
+            aktualisieren.className = "primary-button";
+            aktualisieren.textContent = "Jetzt aktualisieren";
+
+            // Später
+
+            const spaeter = document.createElement("button");
+
+            spaeter.type = "button";
+            spaeter.className = "secondary-button";
+            spaeter.textContent = "Später";
+
+            // ======================================
+            // UPDATE BESTÄTIGEN
+            // ======================================
+
+            aktualisieren.addEventListener("click", () => {
+
+                if (
+                    updateWirdAusgefuehrt ||
+                    !registrierung.waiting
+                ) {
+                    return;
+                }
+
+                updateWirdAusgefuehrt = true;
+
+                aktualisieren.disabled = true;
+                spaeter.disabled = true;
+
+                aktualisieren.textContent = "Aktualisierung läuft …";
+
+                registrierung.waiting.postMessage({
+                    type: "SKIP_WAITING"
+                });
+            });
+
+            // ======================================
+            // UPDATE VERSCHIEBEN
+            // ======================================
+
+            spaeter.addEventListener("click", () => {
+
+                updateAbgelehnt = true;
+
+                dialog.close();
+            });
+
+            dialog.addEventListener("cancel", () => {
+
+                updateAbgelehnt = true;
+            });
+
+            dialog.addEventListener("close", () => {
+
+                updateDialogOffen = false;
+
+                dialog.remove();
+            });
+
+            dialog.append(
+                titel,
+                beschreibung,
+                hinweis,
+                aktualisieren,
+                spaeter
+            );
+
+            document.body.appendChild(dialog);
+
+            dialog.showModal();
+        }
+
+        // ======================================
+        // SERVICE WORKER REGISTRIEREN
+        // ======================================
+
+        window.addEventListener("load", async () => {
+
+            try {
+
+                // Bereits laufende Seite beobachten
+
+                let controllerWechselErfolgt = false;
+
+                navigator.serviceWorker.addEventListener(
+                    "controllerchange",
+                    () => {
+
+                        if (
+                            updateWirdAusgefuehrt &&
+                            !controllerWechselErfolgt
+                        ) {
+
+                            controllerWechselErfolgt = true;
+
+                            window.location.reload();
+                        }
+                    }
+                );
+
+                const registrierung =
+                    await navigator.serviceWorker.register("./sw.js");
+
+                console.log(
+                    "Service Worker registriert:",
+                    registrierung.scope
+                );
+
+                // Bereits wartendes Update erkennen
+
+                if (registrierung.waiting) {
+
+                    updateDialogAnzeigen(registrierung);
+                }
+
+                // Neue Installation beobachten
+
+                registrierung.addEventListener(
+                    "updatefound",
+                    () => {
+
+                        const neuerWorker =
+                            registrierung.installing;
+
+                        if (!neuerWorker) {
+                            return;
+                        }
+
+                        neuerWorker.addEventListener(
+                            "statechange",
+                            () => {
+
+                                if (
+                                    neuerWorker.state === "installed" &&
+                                    navigator.serviceWorker.controller
+                                ) {
+
+                                    updateDialogAnzeigen(registrierung);
+                                }
+                            }
+                        );
+                    }
+                );
+
+                // Auf neue Version prüfen
+
+                await registrierung.update();
+
+                if (registrierung.waiting) {
+
+                    updateDialogAnzeigen(registrierung);
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Service-Worker-Aktualisierung fehlgeschlagen:",
+                    error
+                );
+            }
+        });
+    }
+    </script>
+    
 </body>
 </html>
