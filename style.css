@@ -2714,3 +2714,58 @@ main.capture-screen {
     }
     .capture-screen .bottom-tab .tab-icon { font-size: 16px; }
 }
+
+
+/* =====================================================
+   IPHONE DUO ZUGEKLAPPT: 12 SCHNELLWAHL + MINI-HISTORIE
+   Nur schmales Hochformat. Landscape und grosse Displays
+   bleiben unveraendert.
+===================================================== */
+@media (orientation: portrait) and (max-width: 430px) and (min-height: 620px) and (max-height: 799.98px) {
+    /* Vorher wurde unter 700px die Historie komplett versteckt. */
+    main.capture-screen {
+        grid-template-rows: max-content max-content max-content max-content minmax(0, 1fr);
+        gap: 4px;
+        padding-top: 4px;
+        padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+        min-height: 0;
+    }
+    .capture-screen .capture-quick-panel .quick-button:nth-child(n+10),
+    .capture-screen .capture-quick-panel .quick-button:nth-child(n+12) {
+        display: block;
+    }
+    .capture-screen .capture-quick-panel .quick-button:nth-child(n+13) {
+        display: none;
+    }
+    .capture-screen .capture-quick-panel .quick-button {
+        height: 38px;
+        min-height: 38px;
+        padding: 3px 4px;
+    }
+    .capture-screen .capture-quick-panel,
+    .capture-screen .capture-manual-panel { padding: 5px 7px; }
+    .capture-screen .quick-grid { gap: 4px; margin-top: 5px; }
+    .capture-screen .capture-history-panel:not(.history-fullscreen):not([hidden]) {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        max-height: 116px;
+        margin: 0;
+        padding: 5px 7px;
+        overflow: hidden;
+    }
+    .capture-screen .capture-history-panel:not(.history-fullscreen) h2 {
+        flex: 0 0 auto;
+        margin-bottom: 3px;
+        font-size: 13px;
+    }
+    .capture-screen .capture-history-panel:not(.history-fullscreen) .booking-history {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}
+/* Noch kleinere Hochformate: Historie vorerst nur bei ausreichender Resthoehe.
+   Die bestehende 6/9-Logik bleibt erhalten. */
