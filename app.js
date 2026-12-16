@@ -411,6 +411,8 @@ async function bereichsverwaltungOeffnen(inventurID) {
         if (!inventur) return alert("Inventur nicht gefunden.");
         const bereiche = (await bereicheLaden(inventurID)).sort(bereicheSortieren);
         mainElement.replaceChildren();
+        mainElement.classList.add("area-management-screen");
+        document.body.classList.add("area-management-active");
         mainElement.classList.remove("capture-screen");
         document.body.classList.remove("capture-active");
         const appHeader = document.querySelector(".app-header");
@@ -627,7 +629,7 @@ async function bereichsverwaltungOeffnen(inventurID) {
         if (inventur.status === "Aktiv") mainElement.appendChild(eingabeKarte);
 
         const liste = document.createElement("section");
-        liste.className = "card";
+        liste.className = "card area-list-panel";
         const ueberschrift = document.createElement("h2");
         ueberschrift.textContent = "Vorhandene Bereiche";
         liste.appendChild(ueberschrift);
@@ -795,6 +797,8 @@ async function erfassungOeffnen(inventurID) {
         if (!inventur || !bereiche.length) return alert("Bitte zuerst einen Bereich anlegen.");
         const nurLesen = inventur.status !== "Aktiv";
         mainElement.replaceChildren();
+        mainElement.classList.remove("area-management-screen");
+        document.body.classList.remove("area-management-active");
         document.querySelector(".app-header").hidden = true;
         mainElement.classList.add("capture-screen");
         document.body.classList.add("capture-active");
